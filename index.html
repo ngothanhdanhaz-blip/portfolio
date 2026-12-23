@@ -547,8 +547,8 @@ h1 .outline .hchar{color:transparent;-webkit-text-stroke:2px rgba(205,225,255,.8
 .case-flow i{font-style:normal;color:var(--dim)}
 @media(max-width:520px){.case-stats{grid-template-columns:1fr 1fr 1fr;gap:7px}.case-stats div{padding:10px}.case-stats b{font-size:.85rem}}
 /* music tracks */
-.track-list{display:grid;gap:7px;margin-top:16px}
-.track{display:flex;align-items:center;gap:11px;text-align:left;width:100%;padding:10px 12px;border-radius:13px;
+.track-list{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin-top:16px}
+.track{display:flex;align-items:center;gap:11px;text-align:left;width:100%;min-width:0;padding:10px 12px;border-radius:13px;
   border:1px solid var(--line);background:rgba(255,255,255,.025);transition:.25s;color:var(--muted)}
 .track:hover{border-color:rgba(var(--accent-rgb),.55);color:#fff;transform:translateX(3px)}
 .track.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.12);color:#fff}
@@ -670,6 +670,40 @@ main{overflow-x:clip}
 .pv-chip::before,.pv-chip::after{display:none}
 .t-item{max-width:100%}
 .quick-links{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-links a{min-width:0;overflow:hidden}
+/* real-music player: seek, credit, scrollable panel */
+#musicPanel{max-height:calc(100svh - 24px);overflow-y:auto;scrollbar-width:thin}
+.seek-row{display:flex;align-items:center;gap:10px;margin-top:14px}
+.seek-row span{font-size:.72rem;color:var(--dim);min-width:2.4em;text-align:center}
+.seek-row input{flex:1;min-width:0}
+.music-credit{margin-top:16px;padding-top:13px;border-top:1px dashed var(--line);font-size:.74rem;line-height:1.65;color:var(--dim)}
+.music-credit a{color:var(--accent);font-weight:700}
+.music-credit a:hover{text-decoration:underline}
+.track small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track>span:nth-child(2){min-width:0}
+/* first-tap autoplay hint: browsers block sound before any interaction,
+   so the first tap/click anywhere starts track 2 and this pill fades out */
+#musicHint{position:fixed;left:calc(50% + (var(--side)/2));
+  bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,0);z-index:87;display:inline-flex;align-items:center;gap:10px;
+  max-width:calc(100vw - 28px);padding:11px 18px 11px 12px;border-radius:999px;
+  border:1px solid rgba(var(--accent-rgb),.55);background:rgba(6,11,20,.84);backdrop-filter:blur(14px);
+  color:#fff;font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:700;letter-spacing:.04em;
+  white-space:nowrap;box-shadow:0 16px 40px rgba(0,0,0,.55),0 0 24px rgba(var(--accent-rgb),.18);
+  transition:opacity .45s ease,transform .45s ease,visibility 0s 0s;
+  animation:hintFloat 2.6s ease-in-out infinite}
+@keyframes hintFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+#musicHint .hint-ico{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#02120a;font-size:.95rem;
+  box-shadow:0 0 16px rgba(var(--accent-rgb),.55)}
+#musicHint:hover{border-color:var(--accent)}
+#musicHint.hide{opacity:0;visibility:hidden;pointer-events:none;animation:none;
+  transform:translate(-50%,14px);
+  transition:opacity .45s ease,transform .45s ease,visibility 0s .45s}
+@media(max-width:600px){
+  /* under the mobile header instead of above the dock, so the pill
+     never covers the hero CTA buttons at phone width */
+  #musicHint{top:72px;bottom:auto;font-size:.74rem;padding:10px 15px 10px 11px}
+}
 @media(max-width:600px){
   .hero{padding-top:104px}
   .cta{gap:10px;margin-top:24px}
@@ -1209,23 +1243,37 @@ main{overflow-x:clip}
 <div id="musicPanel" class="glass" aria-label="Music Controller" inert aria-hidden="true">
   <button id="musicClose" type="button" aria-label="Đóng">✕</button>
   <p class="tag">// Music Controller</p>
-  <h3 id="trackTitle">Ambient Orbit</h3>
-  <p class="sub" data-en="Generated live with WebAudio — no copyrighted tracks.">Nhạc ambient tự sinh bằng WebAudio — không dùng nhạc có bản quyền.</p>
+  <h3 id="trackTitle">最好的我 · 50 Feet</h3>
+  <p class="sub" id="trackArtist">Bài Danh chọn · Điều Tốt Nhất Của Tôi</p>
   <canvas id="viz" width="272" height="64" aria-hidden="true"></canvas>
-  <div class="track-list" id="trackList" role="listbox" aria-label="Chọn bài ambient"></div>
-  <div id="trackProgress" aria-hidden="true"><i id="trackProgressFill"></i></div>
+  <div class="track-list" id="trackList" role="listbox" aria-label="Chọn bài nhạc"></div>
+  <div class="seek-row">
+    <span id="timeCur" class="mono">0:00</span>
+    <input id="seekBar" type="range" min="0" max="1000" value="0" aria-label="Tua bài nhạc">
+    <span id="timeDur" class="mono">3:08</span>
+  </div>
   <div class="music-row">
     <div class="music-nav">
       <button id="prevTrack" type="button" aria-label="Bài trước">⏮</button>
-      <button id="nextTrack" type="button" aria-label="Bài tiếp">⏭</button>
     </div>
     <button id="playBtn" type="button" aria-label="Phát nhạc">▶</button>
+    <div class="music-nav">
+      <button id="nextTrack" type="button" aria-label="Bài tiếp">⏭</button>
+    </div>
     <div class="vol-wrap">
       <label for="volSlider" data-en="Volume">Âm lượng</label>
-      <input id="volSlider" type="range" min="0" max="100" value="55">
+      <input id="volSlider" type="range" min="0" max="100" value="70">
     </div>
   </div>
+  <p class="music-credit"><span data-en="The other tracks are by">Các bài còn lại của</span>
+    <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">Kevin MacLeod (incompetech.com)</a>
+    · <span data-en="Licensed under">Giấy phép</span>
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons BY 4.0</a></p>
 </div>
+<button id="musicHint" type="button" aria-label="Phát nhạc 最好的我 · 50 Feet">
+  <span class="hint-ico" aria-hidden="true">♪</span>
+  <span data-en="Tap anywhere to play music · 最好的我">Chạm để nghe nhạc · 最好的我</span>
+</button>
 
 
 <!-- Project case-study modal -->
@@ -1924,13 +1972,20 @@ document.getElementById("copyEmail").addEventListener("click",function(){
   tick();setInterval(tick,1000);
 })();
 
-/* ---------- Music controller (WebAudio ambient, 4 selectable tracks) ---------- */
+/* ---------- Music controller (real tracks) ----------
+   First tracks are Danh's own picks (沉沦与遐想, 最好的我 · 50 Feet, Better · Khalid,
+   intentions · starfall, 不做你的朋友). The other five are
+   Kevin MacLeod (incompetech.com), licensed under
+   Creative Commons: By Attribution 4.0 — https://creativecommons.org/licenses/by/4.0/
+   Files live in assets/music/ so playback + AnalyserNode work same-origin. */
 (function(){
   var panel=document.getElementById("musicPanel"),tab=document.getElementById("musicTab"),
       playBtn=document.getElementById("playBtn"),vol=document.getElementById("volSlider"),
       viz=document.getElementById("viz"),vctx=viz.getContext("2d"),
-      titleEl=document.getElementById("trackTitle"),listEl=document.getElementById("trackList"),
-      progFill=document.getElementById("trackProgressFill");
+      titleEl=document.getElementById("trackTitle"),artistEl=document.getElementById("trackArtist"),
+      listEl=document.getElementById("trackList"),
+      seek=document.getElementById("seekBar"),hint=document.getElementById("musicHint"),
+      timeCur=document.getElementById("timeCur"),timeDur=document.getElementById("timeDur");
   function setPanel(open){
     panel.classList.toggle("open",open);
     panel.toggleAttribute("inert",!open);
@@ -1940,27 +1995,50 @@ document.getElementById("copyEmail").addEventListener("click",function(){
   document.getElementById("musicClose").addEventListener("click",function(){setPanel(false);});
 
   var TRACKS=[
-    {icon:"🪐",name:"Ambient Orbit",
-     sub:{vi:"Am – F – C – G · pad ấm, bay quanh hành tinh",en:"Am – F – C – G · warm orbital pad"},
-     chords:[[110,164.81,261.63,329.63],[87.31,130.81,220,261.63],[130.81,196,261.63,329.63],[98,146.83,246.94,293.66]],
-     pluck:[440,523.25,587.33,659.25,783.99,880],chordDur:4500,pluckEvery:950,pluckChance:0.75,filter:950,wave:"triangle",bass:0.16},
-    {icon:"🌧️",name:"Saigon Rain",
-     sub:{vi:"Dm – Bb – F – C · mưa đêm Sài Gòn, pluck thưa",en:"Dm – Bb – F – C · rainy Saigon night, sparse plucks"},
-     chords:[[73.42,146.83,220,293.66],[58.27,116.54,174.61,233.08],[87.31,130.81,220,261.63],[65.41,130.81,196,261.63]],
-     pluck:[293.66,349.23,440,523.25,587.33],chordDur:5600,pluckEvery:1400,pluckChance:0.55,filter:720,wave:"sine",bass:0.19},
-    {icon:"🎯",name:"Neon Ranked",
-     sub:{vi:"Em – C – G – D · sáng, căng như vào ranked 240Hz",en:"Em – C – G – D · bright and tense, 240Hz ranked energy"},
-     chords:[[82.41,164.81,246.94,329.63],[65.41,130.81,196,329.63],[98,196,293.66,392],[73.42,146.83,220,369.99]],
-     pluck:[659.25,783.99,880,987.77,1174.66],chordDur:3600,pluckEvery:620,pluckChance:0.85,filter:1500,wave:"triangle",bass:0.13},
-    {icon:"🧠",name:"Deep Focus",
-     sub:{vi:"C – Am – F – G · trầm, ít nốt, để code đêm",en:"C – Am – F – G · low and minimal, for late-night coding"},
-     chords:[[65.41,130.81,196,261.63],[55,110,164.81,261.63],[43.65,87.31,130.81,220],[49,98,146.83,246.94]],
-     pluck:[261.63,329.63,392,440],chordDur:6400,pluckEvery:1900,pluckChance:0.4,filter:560,wave:"sine",bass:0.21}
+    {icon:"🌊",name:"沉沦与遐想",src:"music/track01.mp3",dur:"2:34",artist:"Danh's pick",
+     sub:{vi:"Bài Danh chọn · mở đầu playlist",en:"Danh's pick · opening the playlist"}},
+    {icon:"🌙",name:"最好的我 · 50 Feet",src:"music/track02.mp3",dur:"3:08",artist:"Danh's pick",
+     sub:{vi:"Bài Danh chọn · Điều Tốt Nhất Của Tôi",en:"Danh's pick · The Best of Me"}},
+    {icon:"✨",name:"Better · Khalid",src:"music/track03.mp3",dur:"4:11",artist:"Khalid",
+     sub:{vi:"Bài Danh chọn · Khalid",en:"Danh's pick · Khalid"}},
+    {icon:"💫",name:"intentions · starfall",src:"music/track04.mp3",dur:"3:45",artist:"starfall",
+     sub:{vi:"Bài Danh chọn · starfall",en:"Danh's pick · starfall"}},
+    {icon:"🫧",name:"不做你的朋友",src:"music/track05.mp3",dur:"3:13",artist:"Danh's pick",
+     sub:{vi:"Bài Danh chọn",en:"Danh's pick"}},
+    {icon:"🖤",name:"Die For You (Remix) · The Weeknd & Ariana Grande",src:"music/track06.mp3",dur:"3:53",artist:"The Weeknd & Ariana Grande",
+     sub:{vi:"Bài Danh chọn · The Weeknd & Ariana Grande",en:"Danh's pick · The Weeknd & Ariana Grande"}},
+    {icon:"🌃",name:"Nothing On You",src:"music/track07.mp3",dur:"3:53",artist:"Danh's pick",
+     sub:{vi:"Bài Danh chọn",en:"Danh's pick"}},
+    {icon:"🎹",name:"Gymnopédie No. 1",src:"music/track08.mp3",dur:"3:07",
+     sub:{vi:"Kevin MacLeod · piano buồn, chậm như ballad đêm",en:"Kevin MacLeod · slow, melancholic piano"}},
+    {icon:"🌧️",name:"Sad Trio",src:"music/track09.mp3",dur:"4:11",
+     sub:{vi:"Kevin MacLeod · piano, cello & kèn Anh, u ám",en:"Kevin MacLeod · piano, cello & English horn, somber"}},
+    {icon:"💔",name:"Heartbreaking",src:"music/track10.mp3",dur:"1:36",
+     sub:{vi:"Kevin MacLeod · piano solo, đau lòng đúng tên",en:"Kevin MacLeod · solo piano, heartbreaking as named"}},
+    {icon:"🌌",name:"Almost Bliss",src:"music/track11.mp3",dur:"5:16",
+     sub:{vi:"Kevin MacLeod · piano + dàn nhạc, lơ lửng",en:"Kevin MacLeod · piano + orchestra, floating"}},
+    {icon:"🪐",name:"Floating Cities",src:"music/track12.mp3",dur:"3:04",
+     sub:{vi:"Kevin MacLeod · ambient sci-fi quanh hành tinh",en:"Kevin MacLeod · sci-fi ambient for the planet"}}
   ];
-  var trackIdx=0,actx=null,master=null,analyser=null,filterNode=null,playing=false,chordIdx=0;
-  var chordTimer=null,pluckTimer=null,chordStart=0;
+  /* Track 2 (最好的我 · 50 Feet) is the default: browsers block autoplay
+     with sound, so it starts on the visitor's first tap/click anywhere
+     (see tryAutoplay below) and fades in. Playlist order is unchanged. */
+  var AUTO_TRACK=1;
+  var trackIdx=AUTO_TRACK,playing=false,scrubbing=false,errCount=0;
+  var actx=null,gainNode=null,analyser=null,graphTried=false;
+  var hasPlayed=false,fadeFactor=1,fadeRaf=null;
+  var autoState="pending"; /* pending -> starting -> done (once only) */
+
+  var audio=new Audio();
+  audio.preload="auto";
+  audio.src=TRACKS[AUTO_TRACK].src;
 
   function lang(){return window.__lang==="en"?"en":"vi";}
+  function fmt(s){
+    if(!isFinite(s)||s<0)return "0:00";
+    s=Math.floor(s);
+    return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
+  }
   function renderTracks(){
     listEl.innerHTML="";
     TRACKS.forEach(function(tr,i){
@@ -1969,115 +2047,208 @@ document.getElementById("copyEmail").addEventListener("click",function(){
       b.setAttribute("role","option");b.setAttribute("aria-selected",i===trackIdx?"true":"false");
       b.innerHTML='<span class="t-ico"></span><span><b></b><small></small></span><span class="t-eq"><i></i><i></i><i></i></span>';
       b.querySelector(".t-ico").textContent=tr.icon;
-      b.querySelector("b").textContent=tr.name;
+      b.querySelector("b").textContent=tr.name+" · "+tr.dur;
       b.querySelector("small").textContent=tr.sub[lang()];
-      b.addEventListener("click",function(){selectTrack(i,true);});
+      b.addEventListener("click",function(){
+        markAutoplayDone();
+        if(i===trackIdx)setPlaying(!playing);else selectTrack(i,true);
+      });
       listEl.appendChild(b);
     });
     titleEl.textContent=TRACKS[trackIdx].name;
+    artistEl.textContent=TRACKS[trackIdx].sub[lang()];
+    timeDur.textContent=isFinite(audio.duration)&&audio.duration?fmt(audio.duration):TRACKS[trackIdx].dur;
   }
-  function ensureCtx(){
-    if(actx)return true;
+  /* WebAudio graph: media element -> gain -> analyser -> destination.
+     Same-origin files, so the analyser sees real frequency data. */
+  function ensureGraph(){
+    if(graphTried){if(actx&&actx.state==="suspended")actx.resume();return;}
+    graphTried=true;
     var AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC)return false;
-    actx=new AC();
-    filterNode=actx.createBiquadFilter();filterNode.type="lowpass";
-    filterNode.frequency.value=TRACKS[trackIdx].filter;
-    var delay=actx.createDelay(1);delay.delayTime.value=0.34;
-    var fb=actx.createGain();fb.gain.value=0.32;
-    var wet=actx.createGain();wet.gain.value=0.22;
-    master=actx.createGain();master.gain.value=(vol.value/100)*0.5;
-    analyser=actx.createAnalyser();analyser.fftSize=256;analyser.smoothingTimeConstant=0.82;
-    filterNode.connect(master);
-    filterNode.connect(delay);delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(master);
-    master.connect(analyser);analyser.connect(actx.destination);
-    return true;
+    if(!AC)return;
+    try{
+      actx=new AC();
+      var srcNode=actx.createMediaElementSource(audio);
+      gainNode=actx.createGain();
+      analyser=actx.createAnalyser();analyser.fftSize=256;analyser.smoothingTimeConstant=0.82;
+      srcNode.connect(gainNode);gainNode.connect(analyser);analyser.connect(actx.destination);
+      applyVolume();
+      if(actx.state==="suspended")actx.resume();
+    }catch(e){actx=null;gainNode=null;analyser=null;applyVolume();}
   }
-  function playChord(){
-    if(!actx||!playing)return;
-    var tr=TRACKS[trackIdx],now=actx.currentTime;
-    var freqs=tr.chords[chordIdx%tr.chords.length];chordIdx++;
-    chordStart=performance.now();
-    filterNode.frequency.setTargetAtTime(tr.filter,now,0.6);
-    var dur=tr.chordDur/1000;
-    freqs.forEach(function(f,i){
-      var o=actx.createOscillator(),g=actx.createGain();
-      o.type=i===0?"sine":tr.wave;o.frequency.value=f;o.detune.value=(Math.random()-.5)*7;
-      var peak=i===0?tr.bass:0.07;
-      g.gain.setValueAtTime(0,now);
-      g.gain.linearRampToValueAtTime(peak,now+dur*0.36);
-      g.gain.setValueAtTime(peak,now+dur*0.68);
-      g.gain.linearRampToValueAtTime(0,now+dur+0.7);
-      o.connect(g);g.connect(filterNode);
-      o.start(now);o.stop(now+dur+0.8);
-    });
-    clearTimeout(chordTimer);
-    chordTimer=setTimeout(playChord,tr.chordDur);
+  function applyVolume(){
+    var v=Math.pow(vol.value/100,1.5)*0.9;
+    if(gainNode)gainNode.gain.value=v*fadeFactor;
+    else audio.volume=Math.min(1,(v+0.1*(vol.value/100))*fadeFactor);
   }
-  function pluckLoop(){
-    if(!actx||!playing)return;
-    var tr=TRACKS[trackIdx];
-    if(Math.random()<tr.pluckChance){
-      var now=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
-      o.type="sine";
-      o.frequency.value=tr.pluck[Math.floor(Math.random()*tr.pluck.length)];
-      g.gain.setValueAtTime(0.085,now);
-      g.gain.exponentialRampToValueAtTime(0.0001,now+1.9);
-      o.connect(g);g.connect(filterNode);
-      o.start(now);o.stop(now+2);
-    }
-    clearTimeout(pluckTimer);
-    pluckTimer=setTimeout(pluckLoop,tr.pluckEvery*(0.7+Math.random()*0.6));
+  /* Gentle fade-in for the first playback (autoplay or first manual play);
+     later plays/resumes start at full slider volume. */
+  function startFadeIn(){
+    if(fadeRaf)cancelAnimationFrame(fadeRaf);
+    fadeFactor=0;applyVolume();
+    var t0=performance.now(),dur=2600;
+    (function step(now){
+      var k=Math.min(1,(now-t0)/dur);
+      fadeFactor=k*k*(3-2*k); /* smoothstep */
+      applyVolume();
+      fadeRaf=k<1?requestAnimationFrame(step):null;
+      if(k>=1)fadeFactor=1;
+    })(t0);
   }
-  function setPlaying(on){
+  function cancelFade(){
+    if(fadeRaf)cancelAnimationFrame(fadeRaf);
+    fadeRaf=null;
+    if(fadeFactor!==1){fadeFactor=1;applyVolume();}
+  }
+  function setPlaying(on,opts){
+    opts=opts||{};
     if(on){
-      if(!ensureCtx()){window.__toast(lang()==="en"?"WebAudio is not supported here.":"Trình duyệt không hỗ trợ WebAudio.");return;}
-      actx.resume();playing=true;chordIdx=0;
-      playChord();pluckLoop();
-      playBtn.textContent="⏸";playBtn.setAttribute("aria-label",lang()==="en"?"Pause":"Tạm dừng nhạc");
+      ensureGraph();
+      if(!hasPlayed||opts.fade)startFadeIn();else cancelFade();
+      var p=audio.play();
+      if(p&&p.then&&opts.onSuccess)p.then(opts.onSuccess);
+      if(p&&p.catch)p.catch(function(){
+        cancelFade();
+        if(opts.onFail)opts.onFail();
+        else if(!opts.silentFail)
+          window.__toast(lang()==="en"?"Tap play again to start the music.":"Bấm phát lại để nghe nhạc.");
+      });
     }else{
-      playing=false;
-      clearTimeout(chordTimer);clearTimeout(pluckTimer);
-      if(actx)actx.suspend();
-      playBtn.textContent="▶";playBtn.setAttribute("aria-label",lang()==="en"?"Play":"Phát nhạc");
-      if(progFill)progFill.style.width="0%";
+      audio.pause();
     }
-    renderTracks();
   }
   function selectTrack(i,autoplay){
     trackIdx=((i%TRACKS.length)+TRACKS.length)%TRACKS.length;
-    chordIdx=0;renderTracks();
-    if(playing){clearTimeout(chordTimer);clearTimeout(pluckTimer);playChord();pluckLoop();}
-    else if(autoplay)setPlaying(true);
+    audio.src=TRACKS[trackIdx].src;
+    audio.load();
+    seek.value=0;timeCur.textContent="0:00";
+    renderTracks();
+    if(autoplay||playing)setPlaying(true);
+    if("mediaSession" in navigator){
+      try{navigator.mediaSession.metadata=new MediaMetadata({
+        title:TRACKS[trackIdx].name,artist:TRACKS[trackIdx].artist||"Kevin MacLeod (incompetech.com) · CC BY 4.0",album:"Danh — Portfolio"});}catch(e){}
+    }
   }
-  playBtn.addEventListener("click",function(){setPlaying(!playing);});
-  document.getElementById("nextTrack").addEventListener("click",function(){selectTrack(trackIdx+1,false);});
-  document.getElementById("prevTrack").addEventListener("click",function(){selectTrack(trackIdx-1,false);});
-  vol.addEventListener("input",function(){
-    if(master)master.gain.value=(vol.value/100)*0.5;
+  audio.addEventListener("play",function(){
+    playing=true;hasPlayed=true;errCount=0;
+    if(autoState==="starting")markAutoplayDone();
+    playBtn.textContent="⏸";playBtn.setAttribute("aria-label",lang()==="en"?"Pause":"Tạm dừng nhạc");
+    renderTracks();
   });
-  window.__musicNext=function(){selectTrack(trackIdx+1,true);};
-  window.__musicToggle=function(){setPlaying(!playing);};
+  audio.addEventListener("pause",function(){
+    playing=false;
+    cancelFade(); /* a manual pause is final: no autoplay retry, resume at full volume */
+    playBtn.textContent="▶";playBtn.setAttribute("aria-label",lang()==="en"?"Play":"Phát nhạc");
+    renderTracks();
+  });
+  audio.addEventListener("ended",function(){selectTrack(trackIdx+1,true);});
+  audio.addEventListener("loadedmetadata",function(){timeDur.textContent=fmt(audio.duration);});
+  audio.addEventListener("timeupdate",function(){
+    if(!scrubbing&&audio.duration)seek.value=Math.round(audio.currentTime/audio.duration*1000);
+    timeCur.textContent=fmt(audio.currentTime);
+  });
+  audio.addEventListener("error",function(){
+    if(!audio.src)return;
+    errCount++;
+    if(errCount<TRACKS.length){
+      window.__toast(lang()==="en"?"Track failed to load, skipping…":"Bài lỗi tải, chuyển bài tiếp…");
+      selectTrack(trackIdx+1,playing);
+    }else{
+      window.__toast(lang()==="en"?"Music files could not be loaded.":"Không tải được file nhạc.");
+    }
+  });
+  seek.addEventListener("input",function(){
+    scrubbing=true;
+    if(audio.duration)timeCur.textContent=fmt(seek.value/1000*audio.duration);
+  });
+  seek.addEventListener("change",function(){
+    if(audio.duration)audio.currentTime=seek.value/1000*audio.duration;
+    scrubbing=false;
+  });
+  playBtn.addEventListener("click",function(){markAutoplayDone();setPlaying(!playing);});
+  document.getElementById("nextTrack").addEventListener("click",function(){markAutoplayDone();selectTrack(trackIdx+1,playing);});
+  document.getElementById("prevTrack").addEventListener("click",function(){
+    markAutoplayDone();
+    if(audio.currentTime>3){audio.currentTime=0;return;}
+    selectTrack(trackIdx-1,playing);
+  });
+  vol.addEventListener("input",applyVolume);
+  applyVolume();
+  window.__musicNext=function(){markAutoplayDone();selectTrack(trackIdx+1,true);};
+  window.__musicToggle=function(){markAutoplayDone();setPlaying(!playing);};
   if(window.__onLang)window.__onLang(renderTracks);
   renderTracks();
 
-  /* visualizer: frequency bars + waveform line + progress */
+  /* ---------- first-tap autoplay: track 2, once only ----------
+     Sound cannot autoplay before a user gesture, so the first tap/click
+     anywhere on the page starts 最好的我 · 50 Feet with a fade-in and the
+     "Chạm để nghe nhạc" pill disappears once playback actually begins.
+     Music controls are excluded here because they decide playback
+     themselves (their handlers call markAutoplayDone), and the command
+     palette is excluded so its play/pause command cannot be inverted by
+     the pointerdown that precedes its click. Once done — including when
+     the visitor pauses — autoplay never fires again. */
+  function markAutoplayDone(){
+    if(autoState==="done")return;
+    autoState="done";
+    if(hint){hint.classList.add("hide");hint.setAttribute("aria-hidden","true");hint.tabIndex=-1;
+      if(document.activeElement===hint)hint.blur();}
+    document.removeEventListener("pointerdown",tryAutoplay,true);
+    document.removeEventListener("touchend",tryAutoplay,true);
+    document.removeEventListener("click",tryAutoplay,true);
+    document.removeEventListener("keydown",tryAutoplayKey,true);
+  }
+  function tryAutoplay(e){
+    if(autoState!=="pending"||playing)return;
+    var t=e&&e.target;
+    if(t&&t.closest&&t.closest("#playBtn,.track,#nextTrack,#prevTrack,#paletteOverlay"))return;
+    autoState="starting";
+    if(trackIdx!==AUTO_TRACK)selectTrack(AUTO_TRACK,false);
+    setPlaying(true,{fade:true,silentFail:true,
+      onSuccess:function(){if(autoState==="starting")markAutoplayDone();},
+      onFail:function(){if(autoState==="starting")autoState="pending";}});
+  }
+  function tryAutoplayKey(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==="Tab"||e.key==="Shift"||e.key==="Escape"||e.key==="CapsLock"||/^F\d+$/.test(e.key||""))return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest("button,a,input,textarea,select,#paletteOverlay"))return;
+    tryAutoplay(e);
+  }
+  /* pointerdown starts it instantly; touchend/click are the fallback
+     gesture some mobile browsers require, retrying only if the first
+     attempt was rejected (autoState back to "pending", hint still up). */
+  document.addEventListener("pointerdown",tryAutoplay,true);
+  document.addEventListener("touchend",tryAutoplay,true);
+  document.addEventListener("click",tryAutoplay,true);
+  document.addEventListener("keydown",tryAutoplayKey,true);
+
+  /* visualizer: real frequency bars + waveform; bass feeds the planet shader
+     even while the panel is closed */
+  var freqBuf=null,waveBuf=null;
   (function drawViz(){
     requestAnimationFrame(drawViz);
+    var freq=null,wave=null;
+    if(analyser&&playing){
+      if(!freqBuf){freqBuf=new Uint8Array(analyser.frequencyBinCount);waveBuf=new Uint8Array(analyser.fftSize);}
+      analyser.getByteFrequencyData(freqBuf);
+      analyser.getByteTimeDomainData(waveBuf);
+      freq=freqBuf;wave=waveBuf;
+      var bass=0;for(var bi=1;bi<7;bi++)bass+=freq[bi];
+      window.__audioLevel=Math.min(bass/7/255,1);
+    }else{
+      window.__audioLevel=playing?0.25+0.2*Math.sin(Date.now()/480):0;
+    }
     if(!panel.classList.contains("open"))return;
     var w=viz.width,h=viz.height;
     vctx.clearRect(0,0,w,h);
     var rgb=window.__accentRGB,rgb2=window.__accent2RGB;
-    var freq=null,wave=null;
-    if(analyser&&playing){
-      freq=new Uint8Array(analyser.frequencyBinCount);
-      analyser.getByteFrequencyData(freq);
-      wave=new Uint8Array(analyser.fftSize);
-      analyser.getByteTimeDomainData(wave);
-    }
     var bars=34,bw=w/bars;
     for(var i=0;i<bars;i++){
-      var v=freq?freq[Math.floor(i/bars*freq.length*0.7)]/255:0.05+0.03*Math.sin(Date.now()/620+i*0.7);
+      var v=freq?freq[Math.floor(i/bars*freq.length*0.7)]/255
+        :(playing?0.3+0.28*Math.sin(Date.now()/380+i*0.9)*Math.sin(Date.now()/910+i)
+                :0.05+0.03*Math.sin(Date.now()/620+i*0.7));
+      v=Math.max(0.03,Math.min(1,v));
       var bh=Math.max(3,v*(h-14));
       var grad=vctx.createLinearGradient(0,h,0,h-bh);
       grad.addColorStop(0,"rgba("+rgb2+",.55)");
@@ -2095,12 +2266,6 @@ document.getElementById("copyEmail").addEventListener("click",function(){
         if(j===0)vctx.moveTo(wx,wy);else vctx.lineTo(wx,wy);
       }
       vctx.strokeStyle="rgba(255,255,255,.75)";vctx.lineWidth=1.4;vctx.stroke();
-    }
-    if(freq){var bass=0;for(var bi=1;bi<7;bi++)bass+=freq[bi];window.__audioLevel=Math.min(bass/7/255,1);}
-    else window.__audioLevel=0;
-    if(progFill&&playing){
-      var p=Math.min((performance.now()-chordStart)/TRACKS[trackIdx].chordDur,1);
-      progFill.style.width=(p*100)+"%";
     }
   })();
 })();
@@ -2381,10 +2546,10 @@ var caseData=[
       {label:en?"Open GitHub profile":"Mở GitHub của mình",hint:"↗",run:function(){
         window.open("https://github.com/ngothanhdanhaz-blip","_blank","noopener");
       }},
-      {label:en?"Play / pause ambient music":"Phát / tạm dừng nhạc ambient",hint:"♪",run:function(){
+      {label:en?"Play / pause music":"Phát / tạm dừng nhạc",hint:"♪",run:function(){
         if(window.__musicToggle)window.__musicToggle();
       }},
-      {label:en?"Next ambient track":"Chuyển bài ambient tiếp theo",hint:"⏭",run:function(){
+      {label:en?"Next track":"Chuyển bài tiếp theo",hint:"⏭",run:function(){
         if(window.__musicNext)window.__musicNext();
         var panel=document.getElementById("musicPanel");
         if(panel&&!panel.classList.contains("open"))document.getElementById("musicTab").click();
@@ -2679,7 +2844,7 @@ var ACH={
   ace:{ico:"♠️",vi:["ACE","Xem hết 6 dự án — quét sạch đội hình"],en:["ACE","Viewed all 6 projects — full team wipe"]},
   headshot:{ico:"🎯",vi:["HEADSHOT","Aim trainer từ 15 điểm trở lên"],en:["HEADSHOT","Scored 15+ in the aim trainer"]},
   palette:{ico:"⌨️",vi:["COMMANDER","Mở command palette bằng Ctrl+K"],en:["COMMANDER","Opened the command palette"]},
-  dj:{ico:"🎧",vi:["ORBIT DJ","Phát nhạc ambient tự sinh"],en:["ORBIT DJ","Played the generative ambient music"]},
+  dj:{ico:"🎧",vi:["ORBIT DJ","Phát nhạc trong Music Controller"],en:["ORBIT DJ","Played music in the Music Controller"]},
   stylist:{ico:"🎨",vi:["STYLIST","Thử 3 màu theme khác nhau"],en:["STYLIST","Tried 3 different theme colors"]}
 };
 var unlocked={},viewedProjects={},themesTried={};
