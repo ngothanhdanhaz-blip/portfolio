@@ -8,7 +8,7 @@
 <title>Ngô Thành Danh — Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#03060c; --panel:rgba(9,15,26,.62); --panel2:rgba(13,21,36,.72);
@@ -18,7 +18,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:"Be Vietnam Pro",system-ui,sans-serif;overflow-x:hidden;line-height:1.6;touch-action:pan-y}
+body{background:var(--bg);color:var(--text);font-family:"Be Vietnam Pro","Noto Sans SC",system-ui,sans-serif;overflow-x:hidden;line-height:1.6;touch-action:pan-y}
 ::selection{background:rgba(var(--accent-rgb),.85);color:#02120a}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer;min-height:2.25rem;color:inherit;background:none;border:none}
@@ -711,6 +711,24 @@ main{overflow-x:clip}
   #dock{bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:5px 7px}
   #dock button{width:38px;height:38px}
 }
+
+/* ===== perf tiers: auto quality + lite mode =====
+   backdrop-filter over the animated 3D canvas is the biggest GPU cost on
+   weak GPUs, so mid reduces the blur radius and lite removes it. */
+body.perf-mid .glass{backdrop-filter:blur(8px)}
+body.perf-mid #sidebar{backdrop-filter:blur(10px)}
+body.perf-mid .noise{animation:none}
+body.lite .glass,body.lite .marquee,body.lite .btn-ghost,body.lite .open-badge,body.lite .overlay{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.lite #sidebar,body.lite #dock,body.lite #musicTab,body.lite #musicHint{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.lite .glass{background:linear-gradient(160deg,rgba(13,21,36,.93),rgba(9,15,26,.95))}
+body.lite .noise,body.lite .scanlines{display:none}
+body.lite .avatar-wrap::before,body.lite .avatar-wrap::after,body.lite .pv-eq i,body.lite .track .t-eq i,body.lite #musicHint{animation:none}
+body.lite .marquee-track{animation-duration:60s}
+body.lite .cell,body.lite .exp-card,body.lite .gear-card,body.lite .focus-card,body.lite .card{transition:border-color .3s}
+/* Chinese glyphs in display faces fall back to Noto Sans SC */
+.loader-name,.side-head .logo,.profile h2.name,.sec-head h2,h1,.marquee-track,.cell.big h3,
+.contact h2,.modal-card h3,#aimMsg b,.footer-giant,.stat b{font-family:Unbounded,"Noto Sans SC","Be Vietnam Pro",sans-serif}
+html[lang="zh-CN"] h1,html[lang="zh-CN"] .sec-head h2,html[lang="zh-CN"] .contact h2{letter-spacing:.01em}
 </style>
 <noscript><style>#loader{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -724,7 +742,7 @@ main{overflow-x:clip}
     </div>
     <p class="loader-name">Ngô Thành <em>Danh</em></p>
     <p id="loadStatus">BOOTING HUD…</p>
-    <button class="loader-skip" id="loaderSkip" type="button">SKIP INTRO →</button>
+    <button class="loader-skip" id="loaderSkip" type="button" data-en="SKIP INTRO →">SKIP INTRO →</button>
   </div>
 </div>
 <script>
@@ -771,12 +789,12 @@ main{overflow-x:clip}
   <span id="hudPct">0%</span>
   <div class="hud-track" aria-hidden="true"><div id="hudFill"></div></div>
   <div class="hud-dots">
-    <button type="button" data-target="about" aria-label="Giới thiệu"><span>01 ABOUT</span></button>
-    <button type="button" data-target="expertise" aria-label="Chuyên môn"><span>02 EXPERTISE</span></button>
-    <button type="button" data-target="skills" aria-label="Kỹ năng"><span>03 SKILLS</span></button>
-    <button type="button" data-target="focus" aria-label="Đang tập trung"><span>04 FOCUS</span></button>
-    <button type="button" data-target="projects" aria-label="Dự án"><span>05 PROJECTS</span></button>
-    <button type="button" data-target="connect" aria-label="Kết nối"><span>06 CONNECT</span></button>
+    <button type="button" data-target="about" aria-label="Giới thiệu"><span data-en="01 ABOUT">01 ABOUT</span></button>
+    <button type="button" data-target="expertise" aria-label="Chuyên môn"><span data-en="02 EXPERTISE">02 EXPERTISE</span></button>
+    <button type="button" data-target="skills" aria-label="Kỹ năng"><span data-en="03 SKILLS">03 SKILLS</span></button>
+    <button type="button" data-target="focus" aria-label="Đang tập trung"><span data-en="04 FOCUS">04 FOCUS</span></button>
+    <button type="button" data-target="projects" aria-label="Dự án"><span data-en="05 PROJECTS">05 PROJECTS</span></button>
+    <button type="button" data-target="connect" aria-label="Kết nối"><span data-en="06 CONNECT">06 CONNECT</span></button>
   </div>
 </div>
 
@@ -830,21 +848,23 @@ main{overflow-x:clip}
       <div class="lang-row" role="group" aria-label="Chuyển ngôn ngữ">
         <button type="button" data-lang="vi" class="on">VI</button>
         <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="zh">中文</button>
       </div>
     </div>
     <div class="telemetry" aria-hidden="true">
-      <div class="t-head">// TELEMETRY</div>
-      <div>ORBIT <b id="teleOrbit">00 / 06</b></div>
-      <div>ALTITUDE <b id="teleAlt">0%</b></div>
+      <div class="t-head" data-en="// TELEMETRY">// TELEMETRY</div>
+      <div><span data-en="ORBIT">ORBIT</span> <b id="teleOrbit">00 / 06</b></div>
+      <div><span data-en="ALTITUDE">ALTITUDE</span> <b id="teleAlt">0%</b></div>
       <div>FPS <b id="teleFps">--</b></div>
-      <div>CURSOR <b id="teleCursor">—</b></div>
-      <div>MODE <b id="teleMode">DEVELOPER</b></div>
+      <div><span data-en="CURSOR">CURSOR</span> <b id="teleCursor">—</b></div>
+      <div><span data-en="MODE">MODE</span> <b id="teleMode">DEVELOPER</b></div>
+      <div><span data-en="QUALITY">QUALITY</span> <b id="teleQuality">AUTO · HIGH</b></div>
     </div>
     <div>
       <p class="side-label" data-en="// Identity mode">// Chế độ nhân dạng</p>
       <div class="mode-row">
-        <button type="button" id="modeDev" class="on">⌨ DEVELOPER</button>
-        <button type="button" id="modePlayer">🎯 PLAYER</button>
+        <button type="button" id="modeDev" class="on" data-en="⌨ DEVELOPER">⌨ DEVELOPER</button>
+        <button type="button" id="modePlayer" data-en="🎯 PLAYER">🎯 PLAYER</button>
         <button type="button" id="soundToggle" aria-pressed="false">🔇 UI SOUND</button>
         <button type="button" id="achBtn">🏆 <span data-en="Trophies">Thành tích</span> <span id="achCount">0/6</span></button>
       </div>
@@ -857,10 +877,10 @@ main{overflow-x:clip}
   <!-- ================= HERO ================= -->
   <header class="hero">
     <div class="wrap" style="width:100%">
-      <p class="open-badge"><span class="dot"></span><span>Open to learn &amp; build</span></p>
+      <p class="open-badge"><span class="dot"></span><span data-en="Open to learn &amp; build">Open to learn &amp; build</span></p>
       <p class="hello" data-en="hello world, I am">xin chào, mình là</p>
       <h1 data-parallax="0.06" aria-label="Ngô Thành Danh">Ngô<span class="outline">Thành</span><span class="grad" data-text="Danh">Danh</span></h1>
-      <p class="serif-line">mobile <em>builder</em> by day, <em>player</em> by night.</p>
+      <p class="serif-line" data-en-html="mobile <em>builder</em> by day, <em>player</em> by night.">mobile <em>builder</em> by day, <em>player</em> by night.</p>
       <p class="role"><span data-en="I am ">Mình là </span><span class="typed" id="typed"></span><span class="caret"></span></p>
       <p class="lede" data-en-html="An <b>Information Technology student — Mobile Development major</b> at Cao Thang Technical College. Not claiming to be the best, but <b>always full of ideas to try</b> — from Flutter apps and Discord bots to real Arduino circuits.">Sinh viên <b>Công nghệ thông tin — chuyên ngành Di động</b> tại Trường Cao đẳng Kỹ thuật Cao Thắng. Chưa dám nhận mình giỏi nhất, nhưng <b>luôn có ý tưởng để thử</b> — từ app Flutter, bot Discord đến mạch Arduino chạy thật.</p>
       <div class="cta">
@@ -922,7 +942,7 @@ main{overflow-x:clip}
     <!-- ================= 01 ABOUT ================= -->
     <section id="about">
       <div class="sec-head reveal">
-        <p class="sec-label">01 // About Me</p>
+        <p class="sec-label" data-en="01 // About Me">01 // About Me</p>
         <h2 data-en="About Me">Giới thiệu</h2>
         <p data-en="An IT student in Saigon who loves turning ideas in his head into things that actually run.">Một sinh viên IT ở Sài Gòn, thích biến ý tưởng trong đầu thành thứ chạy được thật.</p>
       </div>
@@ -972,7 +992,7 @@ main{overflow-x:clip}
     <!-- ================= 02 EXPERTISE ================= -->
     <section id="expertise">
       <div class="sec-head reveal">
-        <p class="sec-label">02 // Expertise</p>
+        <p class="sec-label" data-en="02 // Expertise">02 // Expertise</p>
         <h2 data-en="Expertise">Chuyên môn</h2>
         <p data-en="Four areas I can actually deliver in — learned in class, proven in real projects and a real internship.">Bốn mảng mình làm được thật — học trên lớp, kiểm chứng bằng dự án thật và kỳ thực tập thật.</p>
       </div>
@@ -1031,7 +1051,7 @@ main{overflow-x:clip}
     <!-- ================= 03 SKILLS ================= -->
     <section id="skills">
       <div class="sec-head reveal">
-        <p class="sec-label">03 // Skills</p>
+        <p class="sec-label" data-en="03 // Skills">03 // Skills</p>
         <h2 data-en="Skills">Kỹ năng</h2>
         <p data-en="Deep enough to ship real products, wide enough to jump into hardware when needed.">Đủ sâu để làm sản phẩm thật, đủ rộng để nhảy qua phần cứng khi cần.</p>
       </div>
@@ -1064,7 +1084,7 @@ main{overflow-x:clip}
     <!-- ================= 04 CURRENT FOCUS ================= -->
     <section id="focus">
       <div class="sec-head reveal">
-        <p class="sec-label">04 // Current Focus</p>
+        <p class="sec-label" data-en="04 // Current Focus">04 // Current Focus</p>
         <h2 data-en="Current Focus">Đang tập trung</h2>
         <p data-en="What is on my desk right now — the internship, the capstone, and the setup that powers both code and ranked games.">Những việc đang nằm trên bàn của mình lúc này — kỳ thực tập, đồ án, và góc setup gánh cả code lẫn leo rank.</p>
       </div>
@@ -1108,7 +1128,7 @@ main{overflow-x:clip}
             </div>
             <div class="cfg"><small data-en="Mouse DPI">DPI chuột</small><b>1600</b></div>
             <div class="cfg"><small data-en="In-game sens">Sens in-game</small><b>0.3</b></div>
-            <div class="cfg"><small>Polling rate</small><b>4000Hz</b></div>
+            <div class="cfg"><small data-en="Polling rate">Polling rate</small><b>4000Hz</b></div>
             <div class="cfg"><small data-en="Monitor">Màn hình</small><b>240Hz</b></div>
             <div class="cfg"><small data-en="Resolution">Độ phân giải</small><b>1440×1080</b></div>
             <div class="cfg"><small data-en="Aspect">Tỉ lệ</small><b>4:3 Letterbox</b></div>
@@ -1132,7 +1152,7 @@ main{overflow-x:clip}
     <!-- ================= 05 PROJECTS ================= -->
     <section id="projects">
       <div class="sec-head reveal">
-        <p class="sec-label">05 // Projects</p>
+        <p class="sec-label" data-en="05 // Projects">05 // Projects</p>
         <h2 data-en="Projects">Dự án</h2>
         <p data-en="Things I designed, coded and put into real use myself. Filter by category to browse faster.">Những thứ mình đã tự tay thiết kế, code và đưa vào chạy thật. Bấm lọc theo nhóm để xem nhanh.</p>
       </div>
@@ -1168,7 +1188,7 @@ main{overflow-x:clip}
           <p class="meta" data-en-html="Skills: <b>circuit + code + display</b>">Kỹ năng: <b>mạch + code + hiển thị</b></p>
         </article>
         <article class="card glass reveal" data-cat="mobile">
-          <div class="pviz" aria-hidden="true"><div class="pv-inner"><div class="pv-shelf"><div class="pv-search">Tìm sách, tác giả…</div><div class="pv-books"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><span class="pv-tag">FLUTTER · BORROW / RETURN</span></div>
+          <div class="pviz" aria-hidden="true"><div class="pv-inner"><div class="pv-shelf"><div class="pv-search" data-en="Search books, authors…">Tìm sách, tác giả…</div><div class="pv-books"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><span class="pv-tag">FLUTTER · BORROW / RETURN</span></div>
           <div class="card-top"><div class="card-icon">📚</div><span class="card-cat">Mobile · Flutter</span></div>
           <h3 data-en="Library Manager App">App quản lý thư viện</h3>
           <p data-en="A Flutter app for managing books and borrow/return flows, built for the Mobile Development course. Focused on real usage: fast search, few steps.">Ứng dụng Flutter quản lý sách và mượn — trả, làm trong môn Lập trình Di động. Tập trung vào luồng dùng thật: tìm nhanh, thao tác ít bước.</p>
@@ -1197,7 +1217,7 @@ main{overflow-x:clip}
     <!-- ================= 06 CONNECT ================= -->
     <section id="connect">
       <div class="sec-head reveal">
-        <p class="sec-label">06 // Connect</p>
+        <p class="sec-label" data-en="06 // Connect">06 // Connect</p>
         <h2 data-en="Connect">Kết nối</h2>
       </div>
       <div class="contact glass reveal">
@@ -1236,13 +1256,15 @@ main{overflow-x:clip}
   <span class="dock-sep"></span>
   <button type="button" id="dockStars" class="on" aria-label="Ẩn/hiện hạt sao" title="Hạt sao">✦</button>
   <button type="button" id="dockReset" aria-label="Đặt lại góc nhìn" title="Reset">◎</button>
+  <span class="dock-sep"></span>
+  <button type="button" id="dockPerf" aria-label="Bật/tắt chế độ nhẹ" aria-pressed="false" title="Chế độ nhẹ">⚡</button>
 </div>
 
 <!-- Music controller -->
-<button id="musicTab" type="button" aria-label="Mở trình điều khiển nhạc">♪ MUSIC</button>
+<button id="musicTab" type="button" aria-label="Mở trình điều khiển nhạc" data-en="♪ MUSIC">♪ MUSIC</button>
 <div id="musicPanel" class="glass" aria-label="Music Controller" inert aria-hidden="true">
   <button id="musicClose" type="button" aria-label="Đóng">✕</button>
-  <p class="tag">// Music Controller</p>
+  <p class="tag" data-en="// Music Controller">// Music Controller</p>
   <h3 id="trackTitle">最好的我 · 50 Feet</h3>
   <p class="sub" id="trackArtist">Bài Danh chọn · Điều Tốt Nhất Của Tôi</p>
   <canvas id="viz" width="272" height="64" aria-hidden="true"></canvas>
@@ -1340,7 +1362,7 @@ document.querySelectorAll(".swatch").forEach(function(s){
 });
 setTheme(store("danh-theme")||"emerald",false);
 
-/* ---------- Language VI / EN ---------- */
+/* ---------- Language VI / EN / 中文 (zh-CN) ---------- */
 var i18nEls=[];
 document.querySelectorAll("[data-en]").forEach(function(el){el.dataset.vi=el.textContent;i18nEls.push(el);});
 document.querySelectorAll("[data-en-html]").forEach(function(el){el.dataset.viHtml=el.innerHTML;i18nEls.push(el);});
@@ -1348,13 +1370,192 @@ document.querySelectorAll("[data-en-ph]").forEach(function(el){el.dataset.viPh=e
 window.__lang="vi";
 var langListeners=[];
 window.__onLang=function(fn){langListeners.push(fn);};
+/* Simplified Chinese strings keyed by the English source string, so the
+   existing data-en / data-en-html / data-en-ph attributes cover zh too. */
+var ZH={
+ "MOBILE DEV · FLUTTER / DART": "移动端开发 · FLUTTER / DART",
+ "An ordinary person striving for extraordinary growth. IT student majoring in Mobile Development at Cao Thang Technical College, Ho Chi Minh City.": "一个平凡的人，努力实现不平凡的成长。胡志明市高胜技术学院信息技术专业（移动开发方向）学生。",
+ "IT Support Intern · Dai Duong": "IT 支持实习生 · 大洋",
+ "About Me": "关于我",
+ "Expertise": "专业领域",
+ "Skills": "技能",
+ "Current Focus": "当前专注",
+ "Projects": "项目",
+ "Connect": "联系我",
+ "// Quick links": "// 快捷链接",
+ "// Theme manager": "// 主题管理",
+ "// Language": "// 语言",
+ "// Identity mode": "// 身份模式",
+ "Trophies": "成就",
+ "Ho Chi Minh City": "胡志明市",
+ "hello world, I am": "你好世界，我是",
+ "I am ": "我是",
+ "An <b>Information Technology student — Mobile Development major</b> at Cao Thang Technical College. Not claiming to be the best, but <b>always full of ideas to try</b> — from Flutter apps and Discord bots to real Arduino circuits.": "胡志明市高胜技术学院<b>信息技术专业 — 移动开发方向</b>的学生。不敢说自己是最强的，但<b>总有想法想去尝试</b> — 从 Flutter 应用、Discord 机器人到真正能跑的 Arduino 电路。",
+ "View projects ↓": "查看项目 ↓",
+ "Connect with me": "与我联系",
+ "⌘K Command palette": "⌘K 命令面板",
+ "Omega Quiz<br>app screens": "Omega Quiz<br>应用界面",
+ "projects built<br>by my own hands": "亲手完成的<br>项目",
+ "monitor for<br>Valorant nights": "显示器<br>夜战 Valorant",
+ "Discord bot<br>live on Render": "Discord 机器人<br>在 Render 上运行",
+ "DRAG THE BACKGROUND TO ROTATE THE PLANET · CTRL + SCROLL / PINCH TO ZOOM": "拖动背景旋转星球 · CTRL + 滚轮 / 双指缩放",
+ "// quick profile": "// 快速档案",
+ "type 'help' and hit Enter": "输入 'help' 然后按回车",
+ "projects shipped": "已交付项目",
+ "core technologies": "核心技术",
+ "Omega Quiz screens": "Omega Quiz 界面",
+ "An IT student in Saigon who loves turning ideas in his head into things that actually run.": "一名在西贡的 IT 学生，喜欢把脑海里的想法变成真正能运行的东西。",
+ "How I work": "我的工作方式",
+ "“Not the best yet,<br>but <em>always full of ideas</em><br>worth building.”": "“还不是最强的，<br>但<em>总有值得动手</em><br><em>去做的想法</em>。”",
+ "Learning by building for real: wireframes, Figma, Flutter code, soldered circuits, deployed bots — if it breaks, fix it; if it runs, show it.": "在实作中学习：线框图、Figma、Flutter 代码、焊接电路、部署机器人 — 坏了就修，能跑就展示。",
+ "Education": "教育背景",
+ "Cao Thang Technical College": "高胜技术学院",
+ "IT class 24DD, Mobile Development major, cohort 2024 — Ho Chi Minh City.": "IT 24DĐ 班，移动开发专业，2024 级 — 胡志明市。",
+ "Right now": "现在",
+ "IT Intern at Dai Duong": "大洋 IT 实习生",
+ "Technical support, IC3 / MOS training, software setup and computer-lab troubleshooting.": "技术支持、IC3 / MOS 培训、软件安装与机房故障排查。",
+ "Community": "社区",
+ "Running my own Discord server for chatting, livestreams, music and gaming with friends.": "运营自己的 Discord 服务器，和朋友聊天、直播、听歌、打游戏。",
+ "Off the keyboard": "键盘之外",
+ "Games & music": "游戏与音乐",
+ "Valorant is the main game, plus Arena of Valor and Honor of Kings. Vietnamese ballads on repeat — Jack, Soobin, Mr. Siro.": "Valorant 是主游戏，还有 Arena of Valor 和 Honor of Kings。循环播放越南抒情歌 — Jack、Soobin、Mr. Siro。",
+ "Chasing": "正在追求",
+ "Mobile development · Embedded hardware · Automation": "移动开发 · 嵌入式硬件 · 自动化",
+ "Computer Networks": "计算机网络",
+ "Style": "风格",
+ "Moody, cold, clean — and it has to run smooth": "冷峻、简洁、有氛围感 — 而且必须流畅",
+ "From app UI to the desk setup: dark tones, just enough accent, performance first. 240Hz is not for show — it is for hitting shots.": "从应用界面到桌面布置：深色调、恰到好处的点缀、性能优先。240Hz 不是用来炫的，是用来打中人的。",
+ "Four areas I can actually deliver in — learned in class, proven in real projects and a real internship.": "四个我真正能交付的领域 — 在课堂上学，在真实项目和真实实习中验证。",
+ "Mobile Development": "移动开发",
+ "Flutter / Dart apps from wireframe to working build. Omega Quiz alone spans 33 designed screens with real-time 1v1 quiz battles.": "从线框图到可运行版本的 Flutter / Dart 应用。仅 Omega Quiz 就有 33 个设计完整的界面和实时 1v1 答题对战。",
+ "Embedded & Hardware": "嵌入式与硬件",
+ "Arduino microcontrollers, environment sensors and displays — simulated in Proteus first, then wired and soldered for real.": "Arduino 微控制器、环境传感器与显示屏 — 先在 Proteus 中仿真，再真正接线焊接。",
+ "Bots & Automation": "机器人与自动化",
+ "A self-built Discord bot answering @mentions with Gemini, deployed 24/7 on Render, plus full community-server operations.": "自己写的 Discord 机器人，用 Gemini 回复 @提及，24/7 部署在 Render 上，并完整运营社区服务器。",
+ "IT Support": "IT 支持",
+ "Hands-on internship at Dai Duong: IC3 / MOS training support, Office 365 rollouts at schools and live lab troubleshooting.": "在大洋的实战实习：IC3 / MOS 培训支持、学校 Office 365 部署与机房现场故障处理。",
+ "// Journey": "// 成长历程",
+ "Enrolled at Cao Thang Technical College": "入学高胜技术学院",
+ "Chose Information Technology, Mobile Development major. Started with C++, basic electronics and my first circuits.": "选择了信息技术专业、移动开发方向。从 C++、基础电子和第一批电路开始。",
+ "Capstone & personal projects": "毕业设计与个人项目",
+ "Built Omega Quiz with my team, wrote my own Discord bot, grew a community server and leveled up Flutter project by project.": "与团队一起做 Omega Quiz，自己写 Discord 机器人，运营社区服务器，在一个个项目中提升 Flutter。",
+ "12/2026 — 03/2027 · IN PROGRESS": "12/2026 — 03/2027 · 进行中",
+ "Graduation internship at Dai Duong": "在大洋的毕业实习",
+ "IT technical support, IC3 / MOS training, software installation for schools and real computer-lab incidents — 60 hands-on sessions.": "IT 技术支持、IC3 / MOS 培训、为学校安装软件与处理真实机房故障 — 60 次实战。",
+ "Next milestone": "下一个目标",
+ "Graduate, work as a mobile developer, and keep shipping small products I genuinely want to use every day.": "毕业，成为移动开发工程师，继续交付自己每天真心想用的小产品。",
+ "Deep enough to ship real products, wide enough to jump into hardware when needed.": "足够深入，能交付真实产品；足够广泛，需要时能切换到硬件。",
+ "Proficiency": "熟练度",
+ "Arduino / Microcontrollers": "Arduino / 微控制器",
+ "IT Technical Support": "IT 技术支持",
+ "Daily drivers": "日常工具",
+ "My toolbox": "我的工具箱",
+ "Rule of thumb: use AI to move faster, but always understand what you are shipping.": "原则：用 AI 加速，但永远要理解自己在交付什么。",
+ "What is on my desk right now — the internship, the capstone, and the setup that powers both code and ranked games.": "我桌上正在进行的事 — 实习、毕业设计，以及同时支撑写代码和打排位的桌面配置。",
+ "● LIVE — INTERNSHIP": "● 进行中 — 实习",
+ "IT Support at Dai Duong": "大洋 IT 支持",
+ "60 sessions of real support work: IC3 / MOS training, school software rollouts and lab incident handling, Dec 2026 – Mar 2027.": "60 次真实支持工作：IC3 / MOS 培训、学校软件部署与机房故障处理，2026 年 12 月 – 2027 年 3 月。",
+ "● BUILDING — CAPSTONE": "● 开发中 — 毕业设计",
+ "Scheduled quiz rounds plus live 1v1 battles in Flutter — 33 screens designed in Figma, question data standardized in a 13-column Excel format.": "用 Flutter 实现定时答题轮次与实时 1v1 对战 — 33 个界面在 Figma 中设计，题库数据按 13 列 Excel 格式标准化。",
+ "● NEXT — 2027": "● 下一步 — 2027",
+ "Graduate & go pro": "毕业并成为职业开发者",
+ "Finish the degree, land a mobile-developer role, and keep shipping small products people actually open every day.": "完成学业，拿到移动开发岗位，继续交付人们每天真的会打开的小产品。",
+ "// Battle station": "// 桌面装备",
+ "Mouse": "鼠标",
+ "1600 DPI · sens 0.3 · 4000Hz polling · LOW tracking distance. Light, fast, clicks land.": "1600 DPI · 灵敏度 0.3 · 4000Hz 回报率 · LOW 追踪距离。轻、快、点哪打哪。",
+ "HE Keyboard": "HE 键盘",
+ "One board is enough: Rapid Trigger for Valorant, web driver at qmk.top, compact 68% layout.": "一把就够：为 Valorant 而生的 Rapid Trigger，qmk.top 网页驱动，紧凑的 68% 布局。",
+ "Monitor": "显示器",
+ "24\" IPS Full HD 240Hz — Valorant at 1440×1080 4:3, Fullscreen, Letterbox.": "24\" IPS 全高清 240Hz — Valorant 使用 1440×1080 4:3，全屏，Letterbox。",
+ "Headset": "耳机",
+ "Lightweight headset for clear comms in ranked and long Discord nights with the squad.": "轻量耳机，排位报点清晰，也适合与队友在 Discord 上长聊到深夜。",
+ "Mousepad": "鼠标垫",
+ "Controlled glide for low-sens flicks — pairs with 480 eDPI and a steady crosshair.": "受控的滑行感，适合低灵敏度甩枪 — 搭配 480 eDPI 与稳定的准星。",
+ "i5-11260H · RTX 2050 · 144Hz display. The main dev machine for Flutter and C++.": "i5-11260H · RTX 2050 · 144Hz 显示屏。Flutter 与 C++ 的主力开发机。",
+ "My shooting settings": "我的射击设置",
+ "Formula": "公式",
+ "Mouse DPI": "鼠标 DPI",
+ "In-game sens": "游戏内灵敏度",
+ "Resolution": "分辨率",
+ "Aspect": "画面比例",
+ "Copy config": "复制配置",
+ "Test your aim": "测试你的枪法",
+ "15-second aim trainer": "15 秒瞄准训练",
+ "Ready?": "准备好了吗？",
+ "Hit start and tap the target as many times as you can in 15 seconds.": "点击开始，在 15 秒内尽可能多地点击靶心。",
+ "Start": "开始",
+ "Things I designed, coded and put into real use myself. Filter by category to browse faster.": "我亲自设计、编码并真正投入使用的作品。按类别筛选可以更快浏览。",
+ "All": "全部",
+ "Bot & Community": "机器人与社区",
+ "Hardware": "硬件",
+ "Capstone · Mobile": "毕业设计 · 移动端",
+ "Quiz app with scheduled rounds and live 1v1 battles. I designed all 33 screens in wireframe + Figma, with question data standardized in a 13-column Excel format.": "支持定时轮次与实时 1v1 对战的答题应用。我用线框图 + Figma 设计了全部 33 个界面，题库数据按 13 列 Excel 格式标准化。",
+ "Scale: <b>33 screens</b> · MH-01 → MH-33": "规模：<b>33 个界面</b> · MH-01 → MH-33",
+ "Danh's Minion Bot": "Danh 的小弟机器人",
+ "A Discord bot I wrote myself that answers @mentions with Gemini, deployed 24/7 on Render with UptimeRobot keeping it awake for my server.": "我自己写的 Discord 机器人，用 Gemini 回复 @提及，24/7 部署在 Render 上，并用 UptimeRobot 保持它为我的服务器常在线。",
+ "Status: <b>live</b> on my server": "状态：<b>运行中</b>，在我的服务器上",
+ "Hardware · Embedded": "硬件 · 嵌入式",
+ "Environment Sensor System": "环境传感器系统",
+ "An Arduino microcontroller circuit reading environment sensors and showing readings on a display — from Proteus simulation to a real wired build.": "Arduino 微控制器电路，读取环境传感器并在显示屏上显示数据 — 从 Proteus 仿真到真实接线搭建。",
+ "Skills: <b>circuit + code + display</b>": "技能：<b>电路 + 代码 + 显示</b>",
+ "Library Manager App": "图书馆管理应用",
+ "A Flutter app for managing books and borrow/return flows, built for the Mobile Development course. Focused on real usage: fast search, few steps.": "为移动开发课程做的 Flutter 应用，管理图书与借还流程。专注真实使用：搜索快、步骤少。",
+ "Course: <b>Mobile Development</b>": "课程：<b>移动开发</b>",
+ "Hardware · PCB": "硬件 · PCB",
+ "Circuit & PCB Simulation": "电路与 PCB 仿真",
+ "Designing, simulating electronic circuits and drawing PCBs in Proteus before soldering for real — fewer mistakes, fewer wasted components.": "在真正焊接之前，先在 Proteus 中设计、仿真电子电路并绘制 PCB — 更少失误，更少浪费元件。",
+ "Electronics": "电子学",
+ "Flow: <b>simulate → verify → build</b>": "流程：<b>仿真 → 验证 → 搭建</b>",
+ "Building and running a Discord server for my friends: hangout channels, livestreams, music bots, auto-roles and welcome messages for new members.": "为朋友搭建并运营 Discord 服务器：聊天频道、直播、音乐机器人、自动身份组与新成员欢迎消息。",
+ "Role: <b>admin & server builder</b>": "角色：<b>管理员与服务器搭建者</b>",
+ "Got a good idea?<br><em>Let us build it.</em>": "有好想法？<br><em>一起把它做出来。</em>",
+ "I am interning in IT support and always open to mobile-development opportunities, side projects, or simply a Valorant match tonight.": "我正在 IT 支持岗位实习，也始终欢迎移动开发机会、个人项目，或者今晚简单来一局 Valorant。",
+ "📋 Copy my email": "📋 复制我的邮箱",
+ "Join No Pain No Gain on Discord": "加入 Discord 的 No Pain No Gain",
+ "See my gear on Konect": "在 Konect 上看我的装备",
+ "built with ideas + free time ✦": "用想法 + 空闲时间打造 ✦",
+ "Volume": "音量",
+ "The other tracks are by": "其余曲目来自",
+ "Licensed under": "授权协议",
+ "Tap anywhere to play music · 最好的我": "点击任意位置播放音乐 · 最好的我",
+ "Type to search commands… (↑↓ select · Enter run · Esc close)": "输入以搜索命令…（↑↓ 选择 · 回车运行 · Esc 关闭）",
+ "01 // About Me": "01 // 关于我",
+ "02 // Expertise": "02 // 专业领域",
+ "03 // Skills": "03 // 技能",
+ "04 // Current Focus": "04 // 当前专注",
+ "05 // Projects": "05 // 项目",
+ "06 // Connect": "06 // 联系我",
+ "Open to learn & build": "乐于学习与构建",
+ "mobile <em>builder</em> by day, <em>player</em> by night.": "白天是移动端<em>构建者</em>，夜晚是<em>玩家</em>。",
+ "♪ MUSIC": "♪ 音乐",
+ "// Music Controller": "// 音乐控制器",
+ "Search books, authors…": "搜索书籍、作者…",
+ "⌨ DEVELOPER": "⌨ 开发者",
+ "🎯 PLAYER": "🎯 玩家",
+ "Polling rate": "回报率",
+ "SKIP INTRO →": "跳过介绍 →",
+ "01 ABOUT": "01 关于我",
+ "02 EXPERTISE": "02 专业领域",
+ "03 SKILLS": "03 技能",
+ "04 FOCUS": "04 当前专注",
+ "05 PROJECTS": "05 项目",
+ "06 CONNECT": "06 联系我",
+ "ORBIT": "轨道",
+ "ALTITUDE": "高度",
+ "CURSOR": "光标",
+ "MODE": "模式",
+ "QUALITY": "画质",
+ "// TELEMETRY": "// 遥测数据"
+};
+function zhOf(en){return (en!==undefined&&ZH[en]!==undefined)?ZH[en]:en;}
 function setLang(lang,save){
-  window.__lang=(lang==="en")?"en":"vi";
-  document.documentElement.lang=window.__lang;
+  window.__lang=(lang==="en"||lang==="zh")?lang:"vi";
+  document.documentElement.lang=window.__lang==="zh"?"zh-CN":window.__lang;
+  document.title=window.__lang==="zh"?"吴成名 — 个人作品集":window.__lang==="en"?"Ngo Thanh Danh — Portfolio":"Ngô Thành Danh — Portfolio";
   i18nEls.forEach(function(el){
-    if(el.dataset.en!==undefined)el.textContent=(window.__lang==="en")?el.dataset.en:el.dataset.vi;
-    if(el.dataset.enHtml!==undefined)el.innerHTML=(window.__lang==="en")?el.dataset.enHtml:el.dataset.viHtml;
-    if(el.dataset.enPh!==undefined)el.setAttribute("placeholder",(window.__lang==="en")?el.dataset.enPh:el.dataset.viPh);
+    if(el.dataset.en!==undefined)el.textContent=window.__lang==="en"?el.dataset.en:window.__lang==="zh"?zhOf(el.dataset.en):el.dataset.vi;
+    if(el.dataset.enHtml!==undefined)el.innerHTML=window.__lang==="en"?el.dataset.enHtml:window.__lang==="zh"?zhOf(el.dataset.enHtml):el.dataset.viHtml;
+    if(el.dataset.enPh!==undefined)el.setAttribute("placeholder",window.__lang==="en"?el.dataset.enPh:window.__lang==="zh"?zhOf(el.dataset.enPh):el.dataset.viPh);
   });
   document.querySelectorAll("[data-lang]").forEach(function(b){b.classList.toggle("on",b.dataset.lang===window.__lang);});
   langListeners.forEach(function(fn){fn(window.__lang);});
@@ -1375,7 +1576,8 @@ document.querySelectorAll("[data-lang]").forEach(function(b){
 (function(){
   var roles={
     vi:["sinh viên IT mê làm sản phẩm.","lập trình viên Flutter.","người chế bot Discord.","dân chơi Arduino & mạch nhúng.","Valorant player hệ 240Hz."],
-    en:["an IT student who loves building.","a Flutter developer.","a Discord bot maker.","an Arduino & embedded tinkerer.","a 240Hz Valorant player."]
+    en:["an IT student who loves building.","a Flutter developer.","a Discord bot maker.","an Arduino & embedded tinkerer.","a 240Hz Valorant player."],
+    zh:["一名热爱构建产品的 IT 学生。","一名 Flutter 开发者。","一名 Discord 机器人制作者。","一名 Arduino 与嵌入式爱好者。","一名 240Hz Valorant 玩家。"]
   };
   var el=document.getElementById("typed"),ri=0,ci=0,del=false,timer=null;
   function tick(){
@@ -1406,6 +1608,12 @@ var planet={rotX:-0.18,rotY:0.16,zoom:1,zoomTarget:1,auto:!reduced,stars:true,dr
   var camera=new THREE.PerspectiveCamera(42,1,0.1,100);
   camera.position.set(0,0,7.4);
   var mobileQ=window.matchMedia("(max-width:1020px)");
+  /* Quality tiers: 0 high · 1 balanced · 2 lite. Auto mode watches the real
+     rendered FPS and steps down/up; the dock ⚡ button forces lite/high. */
+  var savedPerf=store("danh-perf");
+  var perfMode=(savedPerf==="lite"||savedPerf==="high")?savedPerf:"auto";
+  var tier=perfMode==="lite"?2:0;
+  if(perfMode==="auto"&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory&&navigator.deviceMemory<=4)))tier=1;
 
   function rgbToColor(str){
     var p=String(str||"46,255,168").split(",");
@@ -1517,7 +1725,8 @@ var planet={rotX:-0.18,rotY:0.16,zoom:1,zoomTarget:1,auto:!reduced,stars:true,dr
     geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
     var mat=new THREE.PointsMaterial({size:size,map:spriteTex,color:color,transparent:true,opacity:opacity,
       depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
-    return new THREE.Points(geo,mat);
+    var pts=new THREE.Points(geo,mat);pts.userData.count=count;
+    return pts;
   }
   var isMobile=mobileQ.matches;
   var starsFar=makeStars(isMobile?750:2600,7,17,0.055,0xcfe6ff,0.85);
@@ -1563,12 +1772,17 @@ var planet={rotX:-0.18,rotY:0.16,zoom:1,zoomTarget:1,auto:!reduced,stars:true,dr
 
   function layout(){
     var w=window.innerWidth,h=window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobileQ.matches?1.5:2));
+    var prCap=tier===0?(mobileQ.matches?1.5:1.75):tier===1?1.25:1;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,prCap));
     renderer.setSize(w,h,false);
+    if(composer){
+      if(composer.setPixelRatio)composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(w,h);
+    }
     camera.aspect=w/h;camera.updateProjectionMatrix();
     isMobile=mobileQ.matches;
   }
-  layout();window.addEventListener("resize",function(){layout();if(composer)composer.setSize(window.innerWidth,window.innerHeight);});
+  layout();window.addEventListener("resize",layout);
 
   function syncTheme(){
     uniforms.uAccent.value.copy(rgbToColor(window.__accentRGB));
@@ -1594,11 +1808,12 @@ var planet={rotX:-0.18,rotY:0.16,zoom:1,zoomTarget:1,auto:!reduced,stars:true,dr
     scrollP=max>0?Math.min(Math.max(h.scrollTop/max,0),1):0;
   },{passive:true});
 
-  var lastT=performance.now(),tAcc=0,frame=0,slowFrames=0,tier=0;
+  var lastT=performance.now(),tAcc=0,frame=0,lastRender=0,perfStart=0,fpsWinStart=0,fpsFrames=0,goodWins=0;
   var composer=null,bloomPass=null;
   if(!mobileQ.matches&&THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.RenderPass){
     try{
-      composer=new THREE.EffectComposer(renderer);
+      var rt=new THREE.WebGLRenderTarget(window.innerWidth,window.innerHeight,{samples:0,type:THREE.HalfFloatType});
+      composer=new THREE.EffectComposer(renderer,rt);
       composer.addPass(new THREE.RenderPass(scene,camera));
       bloomPass=new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth,window.innerHeight),0.5,0.75,0.62);
       composer.addPass(bloomPass);
@@ -1606,20 +1821,51 @@ var planet={rotX:-0.18,rotY:0.16,zoom:1,zoomTarget:1,auto:!reduced,stars:true,dr
       renderer.setClearColor(0x03060c,1);
     }catch(e){composer=null;}
   }
+  function applyTier(t){
+    tier=t;
+    document.body.classList.toggle("perf-mid",t===1);
+    document.body.classList.toggle("lite",t===2);
+    layout();
+    if(bloomPass)bloomPass.strength=t===0?0.5:0.3;
+    var frac=[1,0.55,0.3][t];
+    starsFar.geometry.setDrawRange(0,Math.floor(starsFar.userData.count*frac));
+    starsNear.geometry.setDrawRange(0,Math.floor(starsNear.userData.count*frac));
+    dust.geometry.setDrawRange(0,Math.floor(dustCount*[1,0.5,0.25][t]));
+    var btn=document.getElementById("dockPerf");
+    if(btn){btn.classList.toggle("on",t===2);btn.setAttribute("aria-pressed",t===2?"true":"false");}
+    var q=document.getElementById("teleQuality");
+    if(q)q.textContent=(perfMode==="auto"?"AUTO":"MANUAL")+" · "+["HIGH","BALANCED","LITE"][t];
+  }
+  applyTier(tier);
   cv.addEventListener("webglcontextlost",function(e){e.preventDefault();cv.style.display="none";});
   var blinkAt=performance.now()+2600,blinkPhase=0;
   function animate(){
     requestAnimationFrame(animate);
-    if(document.hidden)return;
+    if(document.hidden){lastT=performance.now();fpsWinStart=0;fpsFrames=0;return;}
     var nowMs=performance.now();
+    /* cap rendering at ~60fps: on a 240Hz screen trying to render every
+       refresh is what crushes weak GPUs; 60 is smooth and leaves headroom */
+    if(nowMs-lastRender<15)return;
+    lastRender=nowMs;
     var dt=Math.min((nowMs-lastT)/1000,0.05);lastT=nowMs;tAcc+=dt;
     var t=tAcc;
-    /* adaptive quality: sustained slow frames drop a tier */
-    if(dt>0.03&&frame>90)slowFrames++;else slowFrames=Math.max(0,slowFrames-2);
-    if(slowFrames>110&&tier<2){
-      tier++;slowFrames=0;
-      if(tier===1&&bloomPass)bloomPass.strength=0.28;
-      if(tier===2){composer=null;renderer.setPixelRatio(1);}
+    /* adaptive quality: measure rendered FPS in 1.4s windows (after a 1s
+       warmup for shader compile), step down fast, step back up slowly */
+    fpsFrames++;
+    if(perfStart===0)perfStart=nowMs;
+    if(nowMs-perfStart>1000){
+      if(fpsWinStart===0){fpsWinStart=nowMs;fpsFrames=0;}
+      else if(nowMs-fpsWinStart>=1400){
+        var fps=fpsFrames*1000/(nowMs-fpsWinStart);
+        window.__renderFps=Math.round(fps);
+        fpsWinStart=nowMs;fpsFrames=0;
+        if(perfMode==="auto"){
+          if(fps<30&&tier<2){applyTier(2);goodWins=0;}
+          else if(fps<44&&tier<2){applyTier(tier+1);goodWins=0;}
+          else if(fps>57){goodWins++;if(goodWins>=3&&tier>0){applyTier(tier-1);goodWins=0;}}
+          else goodWins=0;
+        }
+      }
     }
     /* pupil follows pointer, random blink, audio + player uniforms */
     var camU=window.__cam||{iris:1};
@@ -1668,7 +1914,7 @@ var planet={rotX:-0.18,rotY:0.16,zoom:1,zoomTarget:1,auto:!reduced,stars:true,dr
       r.sat.position.set(x,y,0);r.glow.position.set(x,y,0);
       if(!reduced)r.holder.rotation.z=r.def.roll+Math.sin(t*0.16+i)*0.045;
     });
-    if(composer)composer.render();else renderer.render(scene,camera);
+    if(composer&&tier<2)composer.render();else renderer.render(scene,camera);
   }
   animate();
 
@@ -1729,6 +1975,23 @@ var planet={rotX:-0.18,rotY:0.16,zoom:1,zoomTarget:1,auto:!reduced,stars:true,dr
   document.getElementById("dockReset").addEventListener("click",function(){
     planet.rotX=-0.18;planet.rotY=0.16;planet.zoomTarget=1;velX=velY=0;
   });
+  var btnPerf=document.getElementById("dockPerf");
+  function perfTitle(){
+    if(!btnPerf)return;
+    var lg=window.__lang;
+    btnPerf.title=lg==="zh"?"轻量模式（提升 FPS）":lg==="en"?"Lite mode (more FPS)":"Chế độ nhẹ (tăng FPS)";
+    btnPerf.setAttribute("aria-label",btnPerf.title);
+  }
+  if(btnPerf)btnPerf.addEventListener("click",function(){
+    var lg=window.__lang;
+    if(tier===2){perfMode="high";store("danh-perf","high");applyTier(0);}
+    else{perfMode="lite";store("danh-perf","lite");applyTier(2);}
+    if(window.__toast)window.__toast(tier===2
+      ?(lg==="zh"?"轻量模式已开启 ⚡ 降低特效换取流畅":lg==="en"?"Lite mode ON ⚡ lighter effects, smoother":"Chế độ nhẹ BẬT ⚡ giảm hiệu ứng, mượt hơn")
+      :(lg==="zh"?"轻量模式已关闭 · 最高画质":lg==="en"?"Lite mode OFF · full quality":"Chế độ nhẹ TẮT · chất lượng tối đa"));
+  });
+  perfTitle();
+  if(window.__onLang)window.__onLang(perfTitle);
 })();
 
 /* ---------- Custom cursor ---------- */
@@ -1851,19 +2114,19 @@ function copyText(text,ok,fail){
   }else fail();
 }
 document.getElementById("copyEmail").addEventListener("click",function(){
-  var email="ngothanhdanhaz@gmail.com",en=window.__lang==="en";
+  var email="ngothanhdanhaz@gmail.com",lg=window.__lang;
   copyText(email,
-    function(){window.__toast((en?"Email copied: ":"Đã copy email: ")+email);},
-    function(){window.__toast((en?"My email: ":"Email của mình: ")+email);});
+    function(){window.__toast((lg==="zh"?"邮箱已复制：":lg==="en"?"Email copied: ":"Đã copy email: ")+email);},
+    function(){window.__toast((lg==="zh"?"我的邮箱：":lg==="en"?"My email: ":"Email của mình: ")+email);});
 });
 (function(){
   var btn=document.getElementById("copyCfg");
   btn.addEventListener("click",function(){
-    var en=window.__lang==="en";
+    var lg=window.__lang;
     var text="Valorant config — Danh\nDPI: 1600\nSens: 0.3\neDPI: 480\nPolling: 4000Hz\nResolution: 1440x1080 (4:3, Letterbox, 240Hz)\nMouse: Razer Viper V3 Pro White Edition\nKeyboard: Attack Shark X68 Pro HE\nHeadset: HyperX Cloud Stinger 2 Core\nMousepad: Zowie H-SR-SE ROUGE II\nMonitor: ViewSonic VX2479A-HD-PRO 240Hz";
     copyText(text,function(){
-      btn.textContent=en?"Config copied ✓":"Đã copy config ✓";
-      setTimeout(function(){btn.textContent=en?"Copy config":"Copy config";},2200);
+      btn.textContent=lg==="zh"?"配置已复制 ✓":lg==="en"?"Config copied ✓":"Đã copy config ✓";
+      setTimeout(function(){btn.textContent=lg==="zh"?"复制配置":"Copy config";},2200);
     },function(){btn.textContent="1600 DPI × 0.3 = 480 eDPI";});
   });
 })();
@@ -1891,6 +2154,16 @@ document.getElementById("copyEmail").addEventListener("click",function(){
       contact:"ngothanhdanhaz@gmail.com · github.com/ngothanhdanhaz-blip · discord.gg/danhgay · konect.gg/zic · guns.lol/ziccc",
       hello:"Hey there! Type 'help' to see what I can do.",
       hi:"Hey there! Type 'help' to see what I can do."
+    },
+    zh:{
+      help:"可用命令：whoami · sens · gear · projects · contact · date · clear",
+      whoami:"吴成名（Ngô Thành Danh）— 高胜技术学院移动开发专业 IT 学生，正在大洋做 IT 支持实习。",
+      sens:"1600 DPI × 0.3 游戏内灵敏度 = 480 eDPI · 4000Hz 回报率 · 1440×1080 4:3 Letterbox @ 240Hz",
+      gear:"Viper V3 Pro 白色版 · Attack Shark X68 Pro HE（一把）· ViewSonic VX2479A-HD-PRO 240Hz · HyperX Cloud Stinger 2 Core · Zowie H-SR-SE ROUGE II",
+      projects:"Omega Quiz（33 个界面）· Danh 的小弟机器人 · Arduino 传感器 — 向下滚动到 05 // 项目 查看详情。",
+      contact:"ngothanhdanhaz@gmail.com · github.com/ngothanhdanhaz-blip · discord.gg/danhgay · konect.gg/zic · guns.lol/ziccc",
+      hello:"你好！输入 'help' 看看我能做什么。",
+      hi:"你好！输入 'help' 看看我能做什么。"
     }
   };
   function print(text,cls){
@@ -1902,14 +2175,14 @@ document.getElementById("copyEmail").addEventListener("click",function(){
     e.preventDefault();
     var raw=input.value.trim();if(!raw)return;
     print("$ "+raw,"cmd");input.value="";
-    var cmd=raw.toLowerCase(),en=window.__lang==="en";
+    var cmd=raw.toLowerCase(),lg=window.__lang;
     if(cmd==="clear"){out.innerHTML="";return;}
     if(cmd==="date"){
-      print((en?"Ho Chi Minh City now: ":"TP.HCM bây giờ: ")+
-        new Date().toLocaleString(en?"en-GB":"vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}));
+      print((lg==="zh"?"胡志明市现在：":lg==="en"?"Ho Chi Minh City now: ":"TP.HCM bây giờ: ")+
+        new Date().toLocaleString(lg==="zh"?"zh-CN":lg==="en"?"en-GB":"vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}));
       return;
     }
-    print(answers[window.__lang][cmd]||(en?("Unknown command '"+raw+"'. Try 'help'."):("Chưa hiểu lệnh '"+raw+"'. Gõ 'help' thử xem.")));
+    print(answers[window.__lang][cmd]||(lg==="zh"?("不认识命令 '"+raw+"'。试试 'help'。"):lg==="en"?("Unknown command '"+raw+"'. Try 'help'."):("Chưa hiểu lệnh '"+raw+"'. Gõ 'help' thử xem.")));
   });
 })();
 
@@ -1925,23 +2198,25 @@ document.getElementById("copyEmail").addEventListener("click",function(){
     target.style.top=(Math.random()*Math.max(h-s,0))+"px";
   }
   function render(remain){
-    var en=window.__lang==="en";
-    scoreEl.textContent=(en?"Score: ":"Điểm: ")+hits+
-      (playing?(en?" · "+remain+"s left":" · còn "+remain+"s"):"")+
-      (best?(en?" · session best: ":" · kỷ lục phiên: ")+best:"");
+    var lg=window.__lang;
+    scoreEl.textContent=(lg==="zh"?"得分：":lg==="en"?"Score: ":"Điểm: ")+hits+
+      (playing?(lg==="zh"?" · 还剩 "+remain+" 秒":lg==="en"?" · "+remain+"s left":" · còn "+remain+"s"):"")+
+      (best?(lg==="zh"?" · 本局最佳：":lg==="en"?" · session best: ":" · kỷ lục phiên: ")+best:"");
   }
   function finish(){
     playing=false;clearInterval(timer);
     target.style.display="none";
     best=Math.max(best,hits);
-    var en=window.__lang==="en";
+    var lg=window.__lang;
     var acc=shots?Math.round(hits/shots*100):0;
-    var rank=en
+    var rank=lg==="zh"
+      ?(hits>=22?"这手感可以打排位了。":hits>=15?"枪法不错 — 480 eDPI 很适合你。":hits>=8?"热身得不错，再来一局？":"手还冷 — 再试一局吧。")
+      :lg==="en"
       ?(hits>=22?"That hand is ranked-ready.":hits>=15?"Solid aim — 480 eDPI suits you.":hits>=8?"Decent warm-up. One more round?":"Cold hands — try another round.")
       :(hits>=22?"Tay này vào ranked được rồi.":hits>=15?"Aim ổn áp, 480 eDPI hợp tay đấy.":hits>=8?"Khởi động vậy là được, làm ván nữa không?":"Tay còn lạnh — thử lại ván nữa xem.");
-    msg.innerHTML="<span><b>"+hits+(en?" pts · ":" điểm · ")+(en?"accuracy ":"chính xác ")+acc+"%</b>"+rank+"</span>";
+    msg.innerHTML="<span><b>"+hits+(lg==="zh"?" 分 · 命中率 ":lg==="en"?" pts · accuracy ":" điểm · chính xác ")+acc+"%</b>"+rank+"</span>";
     msg.style.display="grid";
-    startBtn.textContent=en?"Play again":"Chơi lại";
+    startBtn.textContent=lg==="zh"?"再来一局":lg==="en"?"Play again":"Chơi lại";
     render(0);
   }
   startBtn.addEventListener("click",function(){
@@ -1996,29 +2271,29 @@ document.getElementById("copyEmail").addEventListener("click",function(){
 
   var TRACKS=[
     {icon:"🌊",name:"沉沦与遐想",src:"music/track01.mp3",dur:"2:34",artist:"Danh's pick",
-     sub:{vi:"Bài Danh chọn · mở đầu playlist",en:"Danh's pick · opening the playlist"}},
+     sub:{vi:"Bài Danh chọn · mở đầu playlist",en:"Danh's pick · opening the playlist",zh:"Danh 精选 · 歌单开场"}},
     {icon:"🌙",name:"最好的我 · 50 Feet",src:"music/track02.mp3",dur:"3:08",artist:"Danh's pick",
-     sub:{vi:"Bài Danh chọn · Điều Tốt Nhất Của Tôi",en:"Danh's pick · The Best of Me"}},
+     sub:{vi:"Bài Danh chọn · Điều Tốt Nhất Của Tôi",en:"Danh's pick · The Best of Me",zh:"Danh 精选 · 最好的我"}},
     {icon:"✨",name:"Better · Khalid",src:"music/track03.mp3",dur:"4:11",artist:"Khalid",
-     sub:{vi:"Bài Danh chọn · Khalid",en:"Danh's pick · Khalid"}},
+     sub:{vi:"Bài Danh chọn · Khalid",en:"Danh's pick · Khalid",zh:"Danh 精选 · Khalid"}},
     {icon:"💫",name:"intentions · starfall",src:"music/track04.mp3",dur:"3:45",artist:"starfall",
-     sub:{vi:"Bài Danh chọn · starfall",en:"Danh's pick · starfall"}},
+     sub:{vi:"Bài Danh chọn · starfall",en:"Danh's pick · starfall",zh:"Danh 精选 · starfall"}},
     {icon:"🫧",name:"不做你的朋友",src:"music/track05.mp3",dur:"3:13",artist:"Danh's pick",
-     sub:{vi:"Bài Danh chọn",en:"Danh's pick"}},
+     sub:{vi:"Bài Danh chọn",en:"Danh's pick",zh:"Danh 精选"}},
     {icon:"🖤",name:"Die For You (Remix) · The Weeknd & Ariana Grande",src:"music/track06.mp3",dur:"3:53",artist:"The Weeknd & Ariana Grande",
-     sub:{vi:"Bài Danh chọn · The Weeknd & Ariana Grande",en:"Danh's pick · The Weeknd & Ariana Grande"}},
+     sub:{vi:"Bài Danh chọn · The Weeknd & Ariana Grande",en:"Danh's pick · The Weeknd & Ariana Grande",zh:"Danh 精选 · The Weeknd & Ariana Grande"}},
     {icon:"🌃",name:"Nothing On You",src:"music/track07.mp3",dur:"3:53",artist:"Danh's pick",
-     sub:{vi:"Bài Danh chọn",en:"Danh's pick"}},
+     sub:{vi:"Bài Danh chọn",en:"Danh's pick",zh:"Danh 精选"}},
     {icon:"🎹",name:"Gymnopédie No. 1",src:"music/track08.mp3",dur:"3:07",
-     sub:{vi:"Kevin MacLeod · piano buồn, chậm như ballad đêm",en:"Kevin MacLeod · slow, melancholic piano"}},
+     sub:{vi:"Kevin MacLeod · piano buồn, chậm như ballad đêm",en:"Kevin MacLeod · slow, melancholic piano",zh:"Kevin MacLeod · 缓慢忧伤的钢琴"}},
     {icon:"🌧️",name:"Sad Trio",src:"music/track09.mp3",dur:"4:11",
-     sub:{vi:"Kevin MacLeod · piano, cello & kèn Anh, u ám",en:"Kevin MacLeod · piano, cello & English horn, somber"}},
+     sub:{vi:"Kevin MacLeod · piano, cello & kèn Anh, u ám",en:"Kevin MacLeod · piano, cello & English horn, somber",zh:"Kevin MacLeod · 钢琴、大提琴与英国管，阴郁"}},
     {icon:"💔",name:"Heartbreaking",src:"music/track10.mp3",dur:"1:36",
-     sub:{vi:"Kevin MacLeod · piano solo, đau lòng đúng tên",en:"Kevin MacLeod · solo piano, heartbreaking as named"}},
+     sub:{vi:"Kevin MacLeod · piano solo, đau lòng đúng tên",en:"Kevin MacLeod · solo piano, heartbreaking as named",zh:"Kevin MacLeod · 钢琴独奏，名副其实的心碎"}},
     {icon:"🌌",name:"Almost Bliss",src:"music/track11.mp3",dur:"5:16",
-     sub:{vi:"Kevin MacLeod · piano + dàn nhạc, lơ lửng",en:"Kevin MacLeod · piano + orchestra, floating"}},
+     sub:{vi:"Kevin MacLeod · piano + dàn nhạc, lơ lửng",en:"Kevin MacLeod · piano + orchestra, floating",zh:"Kevin MacLeod · 钢琴 + 管弦乐，漂浮感"}},
     {icon:"🪐",name:"Floating Cities",src:"music/track12.mp3",dur:"3:04",
-     sub:{vi:"Kevin MacLeod · ambient sci-fi quanh hành tinh",en:"Kevin MacLeod · sci-fi ambient for the planet"}}
+     sub:{vi:"Kevin MacLeod · ambient sci-fi quanh hành tinh",en:"Kevin MacLeod · sci-fi ambient for the planet",zh:"Kevin MacLeod · 为星球而作的科幻氛围乐"}}
   ];
   /* Track 2 (最好的我 · 50 Feet) is the default: browsers block autoplay
      with sound, so it starts on the visitor's first tap/click anywhere
@@ -2033,7 +2308,7 @@ document.getElementById("copyEmail").addEventListener("click",function(){
   audio.preload="auto";
   audio.src=TRACKS[AUTO_TRACK].src;
 
-  function lang(){return window.__lang==="en"?"en":"vi";}
+  function lang(){return (window.__lang==="en"||window.__lang==="zh")?window.__lang:"vi";}
   function fmt(s){
     if(!isFinite(s)||s<0)return "0:00";
     s=Math.floor(s);
@@ -2111,7 +2386,7 @@ document.getElementById("copyEmail").addEventListener("click",function(){
         cancelFade();
         if(opts.onFail)opts.onFail();
         else if(!opts.silentFail)
-          window.__toast(lang()==="en"?"Tap play again to start the music.":"Bấm phát lại để nghe nhạc.");
+          window.__toast(lang()==="zh"?"再点一次播放来听音乐。":lang()==="en"?"Tap play again to start the music.":"Bấm phát lại để nghe nhạc.");
       });
     }else{
       audio.pause();
@@ -2132,13 +2407,13 @@ document.getElementById("copyEmail").addEventListener("click",function(){
   audio.addEventListener("play",function(){
     playing=true;hasPlayed=true;errCount=0;
     if(autoState==="starting")markAutoplayDone();
-    playBtn.textContent="⏸";playBtn.setAttribute("aria-label",lang()==="en"?"Pause":"Tạm dừng nhạc");
+    playBtn.textContent="⏸";playBtn.setAttribute("aria-label",lang()==="zh"?"暂停":lang()==="en"?"Pause":"Tạm dừng nhạc");
     renderTracks();
   });
   audio.addEventListener("pause",function(){
     playing=false;
     cancelFade(); /* a manual pause is final: no autoplay retry, resume at full volume */
-    playBtn.textContent="▶";playBtn.setAttribute("aria-label",lang()==="en"?"Play":"Phát nhạc");
+    playBtn.textContent="▶";playBtn.setAttribute("aria-label",lang()==="zh"?"播放":lang()==="en"?"Play":"Phát nhạc");
     renderTracks();
   });
   audio.addEventListener("ended",function(){selectTrack(trackIdx+1,true);});
@@ -2151,10 +2426,10 @@ document.getElementById("copyEmail").addEventListener("click",function(){
     if(!audio.src)return;
     errCount++;
     if(errCount<TRACKS.length){
-      window.__toast(lang()==="en"?"Track failed to load, skipping…":"Bài lỗi tải, chuyển bài tiếp…");
+      window.__toast(lang()==="zh"?"曲目加载失败，跳到下一首…":lang()==="en"?"Track failed to load, skipping…":"Bài lỗi tải, chuyển bài tiếp…");
       selectTrack(trackIdx+1,playing);
     }else{
-      window.__toast(lang()==="en"?"Music files could not be loaded.":"Không tải được file nhạc.");
+      window.__toast(lang()==="zh"?"无法加载音乐文件。":lang()==="en"?"Music files could not be loaded.":"Không tải được file nhạc.");
     }
   });
   seek.addEventListener("input",function(){
@@ -2225,9 +2500,10 @@ document.getElementById("copyEmail").addEventListener("click",function(){
 
   /* visualizer: real frequency bars + waveform; bass feeds the planet shader
      even while the panel is closed */
-  var freqBuf=null,waveBuf=null;
+  var freqBuf=null,waveBuf=null,vizFrame=0;
   (function drawViz(){
     requestAnimationFrame(drawViz);
+    vizFrame++;
     var freq=null,wave=null;
     if(analyser&&playing){
       if(!freqBuf){freqBuf=new Uint8Array(analyser.frequencyBinCount);waveBuf=new Uint8Array(analyser.fftSize);}
@@ -2240,6 +2516,7 @@ document.getElementById("copyEmail").addEventListener("click",function(){
       window.__audioLevel=playing?0.25+0.2*Math.sin(Date.now()/480):0;
     }
     if(!panel.classList.contains("open"))return;
+    if(document.body.classList.contains("lite")&&vizFrame%2)return;
     var w=viz.width,h=viz.height;
     vctx.clearRect(0,0,w,h);
     var rgb=window.__accentRGB,rgb2=window.__accent2RGB;
@@ -2280,7 +2557,7 @@ setLang(store("danh-lang")||"vi",false);
 "use strict";
 var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var finePointer=window.matchMedia("(hover:hover) and (pointer:fine)").matches;
-function lang(){return window.__lang==="en"?"en":"vi";}
+function lang(){return (window.__lang==="en"||window.__lang==="zh")?window.__lang:"vi";}
 
 /* ---------- Kinetic typography: scramble section titles on scroll ---------- */
 (function(){
@@ -2406,35 +2683,41 @@ function lang(){return window.__lang==="en"?"en":"vi";}
 /* ---------- Project case-study modal ---------- */
 var caseData=[
   {link:null,
-   stats:{vi:[["Quy mô","33 màn hình"],["Chế độ","Đợt + 1v1"],["Dữ liệu","Excel 13 cột"]],en:[["Scale","33 screens"],["Modes","Rounds + 1v1"],["Data","13-col Excel"]]},
-   flow:{vi:["Wireframe","Figma","Flutter","Test demo"],en:["Wireframe","Figma","Flutter","Demo test"]},
+   stats:{vi:[["Quy mô","33 màn hình"],["Chế độ","Đợt + 1v1"],["Dữ liệu","Excel 13 cột"]],en:[["Scale","33 screens"],["Modes","Rounds + 1v1"],["Data","13-col Excel"]],zh:[["规模","33 个界面"],["模式","轮次 + 1v1"],["数据","13 列 Excel"]]},
+   flow:{vi:["Wireframe","Figma","Flutter","Test demo"],en:["Wireframe","Figma","Flutter","Demo test"],zh:["线框图","Figma","Flutter","演示测试"]},
    vi:{role:"Thiết kế UI/UX toàn bộ 33 màn hình (wireframe + Figma), thành viên nhóm đồ án",points:["Thi theo đợt khung giờ + đối kháng 1-1 trực tiếp","Dữ liệu câu hỏi chuẩn hoá Excel 13 cột","33 màn hình MH-01 → MH-33 thiết kế hoàn chỉnh trước khi code"]},
-   en:{role:"UI/UX design for all 33 screens (wireframe + Figma), capstone team member",points:["Scheduled quiz rounds plus live 1v1 battles","Question data standardized in a 13-column Excel format","All 33 screens MH-01 → MH-33 fully designed before coding"]}},
-  {link:"https://discord.gg/danhgay",linkLabel:{vi:"Vào server xem bot chạy ↗",en:"See the bot live on Discord ↗"},
-   stats:{vi:[["Uptime","24/7 · Render"],["Kích hoạt","@mention"],["AI","Gemini"]],en:[["Uptime","24/7 · Render"],["Trigger","@mention"],["AI","Gemini"]]},
-   flow:{vi:["Node.js","discord.js","Gemini","Render"],en:["Node.js","discord.js","Gemini","Render"]},
+   en:{role:"UI/UX design for all 33 screens (wireframe + Figma), capstone team member",points:["Scheduled quiz rounds plus live 1v1 battles","Question data standardized in a 13-column Excel format","All 33 screens MH-01 → MH-33 fully designed before coding"]},
+   zh:{role:"全部 33 个界面的 UI/UX 设计（线框图 + Figma），毕业设计团队成员",points:["定时答题轮次与实时 1v1 对战","题库数据按 13 列 Excel 格式标准化","33 个界面 MH-01 → MH-33 在编码前全部设计完成"]}},
+  {link:"https://discord.gg/danhgay",linkLabel:{vi:"Vào server xem bot chạy ↗",en:"See the bot live on Discord ↗",zh:"去 Discord 看机器人运行 ↗"},
+   stats:{vi:[["Uptime","24/7 · Render"],["Kích hoạt","@mention"],["AI","Gemini"]],en:[["Uptime","24/7 · Render"],["Trigger","@mention"],["AI","Gemini"]],zh:[["在线","24/7 · Render"],["触发","@提及"],["AI","Gemini"]]},
+   flow:{vi:["Node.js","discord.js","Gemini","Render"],en:["Node.js","discord.js","Gemini","Render"],zh:["Node.js","discord.js","Gemini","Render"]},
    vi:{role:"Tự viết, tự deploy và vận hành",points:["Trả lời khi được @mention bằng Gemini","Deploy 24/7 trên Render, UptimeRobot giữ bot luôn thức","Phục vụ server cộng đồng No Pain No Gain"]},
-   en:{role:"Built, deployed and operated solo",points:["Answers @mentions using Gemini","Deployed 24/7 on Render, kept awake by UptimeRobot","Serves the No Pain No Gain community server"]}},
+   en:{role:"Built, deployed and operated solo",points:["Answers @mentions using Gemini","Deployed 24/7 on Render, kept awake by UptimeRobot","Serves the No Pain No Gain community server"]},
+   zh:{role:"独立开发、部署与运营",points:["用 Gemini 回复 @提及","24/7 部署在 Render 上，由 UptimeRobot 保持唤醒","服务于 No Pain No Gain 社区服务器"]}},
   {link:null,
-   stats:{vi:[["Nền tảng","Arduino"],["Mô phỏng","Proteus"],["Đầu ra","Màn hình"]],en:[["Platform","Arduino"],["Simulation","Proteus"],["Output","Display"]]},
-   flow:{vi:["Cảm biến","Arduino","Hiển thị","Kiểm chứng"],en:["Sensors","Arduino","Display","Verify"]},
+   stats:{vi:[["Nền tảng","Arduino"],["Mô phỏng","Proteus"],["Đầu ra","Màn hình"]],en:[["Platform","Arduino"],["Simulation","Proteus"],["Output","Display"]],zh:[["平台","Arduino"],["仿真","Proteus"],["输出","显示屏"]]},
+   flow:{vi:["Cảm biến","Arduino","Hiển thị","Kiểm chứng"],en:["Sensors","Arduino","Display","Verify"],zh:["传感器","Arduino","显示","验证"]},
    vi:{role:"Thiết kế mạch, code nhúng và hiển thị",points:["Arduino đọc cảm biến môi trường theo thời gian thực","Mô phỏng Proteus trước khi lắp mạch thật","Hiển thị thông số trực tiếp lên màn hình"]},
-   en:{role:"Circuit design, embedded code and display",points:["Arduino reads environment sensors in real time","Simulated in Proteus before the real wired build","Live readings shown on a display"]}},
+   en:{role:"Circuit design, embedded code and display",points:["Arduino reads environment sensors in real time","Simulated in Proteus before the real wired build","Live readings shown on a display"]},
+   zh:{role:"电路设计、嵌入式代码与显示",points:["Arduino 实时读取环境传感器","在真实接线搭建前先在 Proteus 中仿真","实时数据在显示屏上呈现"]}},
   {link:null,
-   stats:{vi:[["Nền tảng","Flutter"],["Luồng chính","Mượn — trả"],["Môn học","Lập trình Di động"]],en:[["Platform","Flutter"],["Core flow","Borrow / return"],["Course","Mobile Dev"]]},
-   flow:{vi:["Thiết kế UI","Code Flutter","Test luồng"],en:["UI design","Flutter code","Flow test"]},
+   stats:{vi:[["Nền tảng","Flutter"],["Luồng chính","Mượn — trả"],["Môn học","Lập trình Di động"]],en:[["Platform","Flutter"],["Core flow","Borrow / return"],["Course","Mobile Dev"]],zh:[["平台","Flutter"],["核心流程","借阅 / 归还"],["课程","移动开发"]]},
+   flow:{vi:["Thiết kế UI","Code Flutter","Test luồng"],en:["UI design","Flutter code","Flow test"],zh:["UI 设计","Flutter 编码","流程测试"]},
    vi:{role:"Lập trình Flutter cho môn Lập trình Di động",points:["Quản lý sách và luồng mượn — trả","Tìm sách nhanh, thao tác ít bước","Giao diện tối giản, tập trung vào dùng thật"]},
-   en:{role:"Flutter development for the Mobile Development course",points:["Book management with borrow / return flows","Fast search, few steps per task","Minimal UI focused on real usage"]}},
+   en:{role:"Flutter development for the Mobile Development course",points:["Book management with borrow / return flows","Fast search, few steps per task","Minimal UI focused on real usage"]},
+   zh:{role:"为移动开发课程做 Flutter 开发",points:["图书管理与借还流程","搜索快，每项任务步骤少","极简界面，专注真实使用"]}},
   {link:null,
-   stats:{vi:[["Công cụ","Proteus"],["Đầu ra","Mạch PCB"],["Nguyên tắc","Mô phỏng trước"]],en:[["Tool","Proteus"],["Output","PCB"],["Rule","Simulate first"]]},
-   flow:{vi:["Vẽ mạch","Mô phỏng","Vẽ PCB","Hàn thật"],en:["Schematic","Simulate","PCB layout","Solder"]},
+   stats:{vi:[["Công cụ","Proteus"],["Đầu ra","Mạch PCB"],["Nguyên tắc","Mô phỏng trước"]],en:[["Tool","Proteus"],["Output","PCB"],["Rule","Simulate first"]],zh:[["工具","Proteus"],["输出","PCB"],["原则","先仿真"]]},
+   flow:{vi:["Vẽ mạch","Mô phỏng","Vẽ PCB","Hàn thật"],en:["Schematic","Simulate","PCB layout","Solder"],zh:["原理图","仿真","PCB 布局","焊接"]},
    vi:{role:"Thiết kế và mô phỏng mạch điện tử",points:["Mô phỏng mạch trong Proteus trước khi hàn thật","Vẽ PCB và kiểm chứng kết nối","Giảm sai sót và tiết kiệm linh kiện"]},
-   en:{role:"Electronic circuit design and simulation",points:["Circuits simulated in Proteus before soldering","PCB layout with connection verification","Fewer mistakes, fewer wasted components"]}},
-  {link:"https://discord.gg/danhgay",linkLabel:{vi:"Tham gia server ↗",en:"Join the server ↗"},
-   stats:{vi:[["Vai trò","Admin"],["Bot nhạc","Jockie Music"],["Chào mừng","DABbot"]],en:[["Role","Admin"],["Music bot","Jockie Music"],["Welcome","DABbot"]]},
-   flow:{vi:["Dựng kênh","Role tự động","Bot nhạc","Vận hành"],en:["Channels","Auto-roles","Music bots","Operate"]},
+   en:{role:"Electronic circuit design and simulation",points:["Circuits simulated in Proteus before soldering","PCB layout with connection verification","Fewer mistakes, fewer wasted components"]},
+   zh:{role:"电子电路设计与仿真",points:["焊接前先在 Proteus 中仿真电路","PCB 布局并验证连接","更少失误，更少浪费元件"]}},
+  {link:"https://discord.gg/danhgay",linkLabel:{vi:"Tham gia server ↗",en:"Join the server ↗",zh:"加入服务器 ↗"},
+   stats:{vi:[["Vai trò","Admin"],["Bot nhạc","Jockie Music"],["Chào mừng","DABbot"]],en:[["Role","Admin"],["Music bot","Jockie Music"],["Welcome","DABbot"]],zh:[["角色","管理员"],["音乐机器人","Jockie Music"],["欢迎","DABbot"]]},
+   flow:{vi:["Dựng kênh","Role tự động","Bot nhạc","Vận hành"],en:["Channels","Auto-roles","Music bots","Operate"],zh:["频道","自动身份组","音乐机器人","运营"]},
    vi:{role:"Admin & người dựng server",points:["Kênh giao lưu, livestream và bot nhạc Jockie Music","Role tự động và thông báo chào mừng bằng DABbot","Không gian chơi game, coi phim cho nhóm bạn"]},
-   en:{role:"Admin & server builder",points:["Hangout channels, livestreams and Jockie Music bots","Auto-roles and welcome messages via DABbot","A gaming and movie space for my friends"]}}
+   en:{role:"Admin & server builder",points:["Hangout channels, livestreams and Jockie Music bots","Auto-roles and welcome messages via DABbot","A gaming and movie space for my friends"]},
+   zh:{role:"管理员与服务器搭建者",points:["聊天频道、直播与 Jockie Music 机器人","通过 DABbot 实现自动身份组与欢迎消息","为朋友打造的游戏与观影空间"]}}
 ];
 (function(){
   var overlay=document.getElementById("caseOverlay"),closeBtn=document.getElementById("caseClose");
@@ -2455,11 +2738,11 @@ var caseData=[
     if(current>=0&&!overlay.hidden)fill(current);
   });
   function fill(i){
-    var card=cards[i],d=caseData[i][lang()],en=lang()==="en";
+    var card=cards[i],d=caseData[i][lang()],lg=lang();
     document.getElementById("caseCat").textContent=card.querySelector(".card-cat").textContent;
     document.getElementById("caseTitle").textContent=card.querySelector("h3").textContent;
     document.getElementById("caseDesc").textContent=card.querySelector("p:not(.meta)").textContent;
-    document.getElementById("caseRoleLabel").textContent=en?"My role":"Vai trò của mình";
+    document.getElementById("caseRoleLabel").textContent=lg==="zh"?"我的角色":lg==="en"?"My role":"Vai trò của mình";
     document.getElementById("caseRole").textContent=d.role;
     var ul=document.getElementById("casePoints");ul.innerHTML="";
     d.points.forEach(function(pt){var li=document.createElement("li");li.textContent=pt;ul.appendChild(li);});
@@ -2515,60 +2798,66 @@ var caseData=[
     if(el)el.scrollIntoView({behavior:reduced?"auto":"smooth"});
   };}
   function build(){
-    var en=lang()==="en";
+    var lg=lang(),en=lg==="en",zh=lg==="zh";
+    function L(vi,enT,zhT){return zh?zhT:en?enT:vi;}
     actions=[
-      {label:en?"Go to About":"Đi tới Giới thiệu",hint:"01",run:go("about")},
-      {label:en?"Go to Expertise":"Đi tới Chuyên môn",hint:"02",run:go("expertise")},
-      {label:en?"Go to Skills":"Đi tới Kỹ năng",hint:"03",run:go("skills")},
-      {label:en?"Go to Current Focus & gear":"Đi tới Đang tập trung & gear",hint:"04",run:go("focus")},
-      {label:en?"Go to Projects":"Đi tới Dự án",hint:"05",run:go("projects")},
-      {label:en?"Go to Connect":"Đi tới Kết nối",hint:"06",run:go("connect")},
-      {label:en?"Cycle theme color":"Đổi màu theme tiếp theo",hint:"THEME",run:function(){
+      {label:L("Đi tới Giới thiệu","Go to About","前往关于我"),hint:"01",run:go("about")},
+      {label:L("Đi tới Chuyên môn","Go to Expertise","前往专业领域"),hint:"02",run:go("expertise")},
+      {label:L("Đi tới Kỹ năng","Go to Skills","前往技能"),hint:"03",run:go("skills")},
+      {label:L("Đi tới Đang tập trung & gear","Go to Current Focus & gear","前往当前专注与装备"),hint:"04",run:go("focus")},
+      {label:L("Đi tới Dự án","Go to Projects","前往项目"),hint:"05",run:go("projects")},
+      {label:L("Đi tới Kết nối","Go to Connect","前往联系我"),hint:"06",run:go("connect")},
+      {label:L("Đổi màu theme tiếp theo","Cycle theme color","切换到下一个主题色"),hint:"THEME",run:function(){
         var sw=[].slice.call(document.querySelectorAll(".swatch"));
         var i=sw.findIndex(function(s){return s.classList.contains("on");});
         if(sw.length)sw[(i+1)%sw.length].click();
       }},
-      {label:en?"Switch language to Vietnamese":"Chuyển ngôn ngữ sang English",hint:"VI / EN",run:function(){
-        var b=document.querySelector('[data-lang="'+(en?"vi":"en")+'"]');
+      {label:L("Chuyển ngôn ngữ sang English","Switch language to 中文","切换语言为 Tiếng Việt"),hint:"VI / EN / 中文",run:function(){
+        var next=lg==="vi"?"en":lg==="en"?"zh":"vi";
+        var b=document.querySelector('[data-lang="'+next+'"]');
         if(b)b.click();
       }},
-      {label:en?"Open Music Controller":"Mở Music Controller",hint:"♪",run:function(){
+      {label:L("Bật / tắt chế độ nhẹ (tăng FPS)","Toggle lite mode (more FPS)","开启 / 关闭轻量模式（提升 FPS）"),hint:"⚡ FPS",run:function(){
+        var b=document.getElementById("dockPerf");
+        if(b)b.click();
+      }},
+      {label:L("Mở Music Controller","Open Music Controller","打开音乐控制器"),hint:"♪",run:function(){
         var panel=document.getElementById("musicPanel");
         if(panel&&!panel.classList.contains("open"))document.getElementById("musicTab").click();
       }},
-      {label:en?"Copy my email":"Copy email của mình",hint:"@",run:function(){
+      {label:L("Copy email của mình","Copy my email","复制我的邮箱"),hint:"@",run:function(){
         document.getElementById("copyEmail").click();
       }},
-      {label:en?"Copy Valorant config (480 eDPI)":"Copy config Valorant (480 eDPI)",hint:"480",run:function(){
+      {label:L("Copy config Valorant (480 eDPI)","Copy Valorant config (480 eDPI)","复制 Valorant 配置 (480 eDPI)"),hint:"480",run:function(){
         document.getElementById("copyCfg").click();
-        if(window.__toast)window.__toast(en?"Valorant config copied ✓":"Đã copy config Valorant ✓");
+        if(window.__toast)window.__toast(zh?"Valorant 配置已复制 ✓":en?"Valorant config copied ✓":"Đã copy config Valorant ✓");
       }},
-      {label:en?"Open GitHub profile":"Mở GitHub của mình",hint:"↗",run:function(){
+      {label:L("Mở GitHub của mình","Open GitHub profile","打开我的 GitHub"),hint:"↗",run:function(){
         window.open("https://github.com/ngothanhdanhaz-blip","_blank","noopener");
       }},
-      {label:en?"Play / pause music":"Phát / tạm dừng nhạc",hint:"♪",run:function(){
+      {label:L("Phát / tạm dừng nhạc","Play / pause music","播放 / 暂停音乐"),hint:"♪",run:function(){
         if(window.__musicToggle)window.__musicToggle();
       }},
-      {label:en?"Next track":"Chuyển bài tiếp theo",hint:"⏭",run:function(){
+      {label:L("Chuyển bài tiếp theo","Next track","下一首"),hint:"⏭",run:function(){
         if(window.__musicNext)window.__musicNext();
         var panel=document.getElementById("musicPanel");
         if(panel&&!panel.classList.contains("open"))document.getElementById("musicTab").click();
       }},
-      {label:en?"Toggle planet auto-rotate":"Bật / tắt tự xoay hành tinh",hint:"3D",run:function(){
+      {label:L("Bật / tắt tự xoay hành tinh","Toggle planet auto-rotate","开启 / 关闭星球自转"),hint:"3D",run:function(){
         document.getElementById("dockRotate").click();
       }},
-      {label:en?"Start the aim trainer":"Chơi aim trainer 15 giây",hint:"AIM",run:function(){
+      {label:L("Chơi aim trainer 15 giây","Start the aim trainer","开始 15 秒瞄准训练"),hint:"AIM",run:function(){
         go("focus")();
         setTimeout(function(){document.getElementById("aimStart").click();},650);
       }},
-      {label:en?"Back to top":"Về đầu trang",hint:"↑",run:function(){
+      {label:L("Về đầu trang","Back to top","回到顶部"),hint:"↑",run:function(){
         window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
       }}
     ];
   }
   function render(){
-    var groups=[0,0,0,0,0,0,1,1,2,3,3,3,2,2,3,3,3];
-    var groupNames=lang()==="en"?["Go to","Appearance","Music","Actions"]:["Đi tới","Giao diện","Nhạc","Hành động"];
+    var groups=[0,0,0,0,0,0,1,1,1,2,3,3,3,2,2,3,3,3];
+    var groupNames=lang()==="zh"?["前往","外观","音乐","操作"]:lang()==="en"?["Go to","Appearance","Music","Actions"]:["Đi tới","Giao diện","Nhạc","Hành động"];
     actions.forEach(function(a,i){a.group=groupNames[groups[i]]||groupNames[3];});
     var q=input.value.trim().toLowerCase();
     filtered=actions.filter(function(a){return !q||a.label.toLowerCase().indexOf(q)>-1||a.hint.toLowerCase().indexOf(q)>-1;});
@@ -2576,7 +2865,7 @@ var caseData=[
     list.innerHTML="";
     if(!filtered.length){
       var empty=document.createElement("p");empty.className="palette-empty";
-      empty.textContent=lang()==="en"?"No matching command.":"Không có lệnh nào khớp.";
+      empty.textContent=lang()==="zh"?"没有匹配的命令。":lang()==="en"?"No matching command.":"Không có lệnh nào khớp.";
       list.appendChild(empty);return;
     }
     var lastGroup=null;
@@ -2638,7 +2927,7 @@ var caseData=[
 "use strict";
 var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var finePointer=window.matchMedia("(hover:hover) and (pointer:fine)").matches;
-function lang(){return window.__lang==="en"?"en":"vi";}
+function lang(){return (window.__lang==="en"||window.__lang==="zh")?window.__lang:"vi";}
 
 /* ---------- Custom cursor upgrade: VIEW label, trail, click ripple ---------- */
 (function(){
@@ -2649,10 +2938,10 @@ function lang(){return window.__lang==="en"?"en":"vi";}
   window.addEventListener("pointermove",function(e){
     label.style.left=e.clientX+"px";label.style.top=(e.clientY+34)+"px";
     var card=e.target.closest&&e.target.closest("#projectGrid .card");
-    if(card){label.textContent=lang()==="en"?"VIEW CASE ↗":"XEM CHI TIẾT ↗";label.classList.add("show");if(ring)ring.classList.add("hot");}
+    if(card){label.textContent=lang()==="zh"?"查看详情 ↗":lang()==="en"?"VIEW CASE ↗":"XEM CHI TIẾT ↗";label.classList.add("show");if(ring)ring.classList.add("hot");}
     else label.classList.remove("show");
     var now=performance.now();
-    if(now-lastTrail>46){
+    if(now-lastTrail>46&&!document.body.classList.contains("lite")){
       lastTrail=now;
       var d=document.createElement("span");d.className="cursor-trail";
       d.style.left=e.clientX+"px";d.style.top=e.clientY+"px";
@@ -2821,7 +3110,7 @@ window.addEventListener("load",function(){ScrollTrigger.refresh();});
 "use strict";
 var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var finePointer=window.matchMedia("(hover:hover) and (pointer:fine)").matches;
-function lang(){return window.__lang==="en"?"en":"vi";}
+function lang(){return (window.__lang==="en"||window.__lang==="zh")?window.__lang:"vi";}
 
 /* section ghost numbers */
 document.querySelectorAll(".sec-head").forEach(function(head,i){
@@ -2840,12 +3129,12 @@ document.querySelectorAll(".swatch,[data-lang]").forEach(function(b){
 
 /* ---------- Achievements (session) + killfeed ---------- */
 var ACH={
-  first:{ico:"🩸",vi:["FIRST BLOOD","Mở case-study đầu tiên"],en:["FIRST BLOOD","Opened your first case study"]},
-  ace:{ico:"♠️",vi:["ACE","Xem hết 6 dự án — quét sạch đội hình"],en:["ACE","Viewed all 6 projects — full team wipe"]},
-  headshot:{ico:"🎯",vi:["HEADSHOT","Aim trainer từ 15 điểm trở lên"],en:["HEADSHOT","Scored 15+ in the aim trainer"]},
-  palette:{ico:"⌨️",vi:["COMMANDER","Mở command palette bằng Ctrl+K"],en:["COMMANDER","Opened the command palette"]},
-  dj:{ico:"🎧",vi:["ORBIT DJ","Phát nhạc trong Music Controller"],en:["ORBIT DJ","Played music in the Music Controller"]},
-  stylist:{ico:"🎨",vi:["STYLIST","Thử 3 màu theme khác nhau"],en:["STYLIST","Tried 3 different theme colors"]}
+  first:{ico:"🩸",vi:["FIRST BLOOD","Mở case-study đầu tiên"],en:["FIRST BLOOD","Opened your first case study"],zh:["FIRST BLOOD","打开了第一个案例详情"]},
+  ace:{ico:"♠️",vi:["ACE","Xem hết 6 dự án — quét sạch đội hình"],en:["ACE","Viewed all 6 projects — full team wipe"],zh:["ACE","看完了全部 6 个项目 — 团灭"]},
+  headshot:{ico:"🎯",vi:["HEADSHOT","Aim trainer từ 15 điểm trở lên"],en:["HEADSHOT","Scored 15+ in the aim trainer"],zh:["HEADSHOT","瞄准训练达到 15 分以上"]},
+  palette:{ico:"⌨️",vi:["COMMANDER","Mở command palette bằng Ctrl+K"],en:["COMMANDER","Opened the command palette"],zh:["COMMANDER","打开了命令面板"]},
+  dj:{ico:"🎧",vi:["ORBIT DJ","Phát nhạc trong Music Controller"],en:["ORBIT DJ","Played music in the Music Controller"],zh:["ORBIT DJ","在音乐控制器中播放了音乐"]},
+  stylist:{ico:"🎨",vi:["STYLIST","Thử 3 màu theme khác nhau"],en:["STYLIST","Tried 3 different theme colors"],zh:["STYLIST","试了 3 种不同的主题色"]}
 };
 var unlocked={},viewedProjects={},themesTried={};
 function achCount(){return Object.keys(unlocked).length;}
@@ -2859,7 +3148,7 @@ function killfeed(id){
   var card=document.createElement("div");card.className="kf";
   card.innerHTML='<span class="kf-ico"></span><span><small></small><b></b><span></span></span>';
   card.querySelector(".kf-ico").textContent=a.ico;
-  card.querySelector("small").textContent=lang()==="en"?"ACHIEVEMENT UNLOCKED":"THÀNH TÍCH MỞ KHOÁ";
+  card.querySelector("small").textContent=lang()==="zh"?"成就解锁":lang()==="en"?"ACHIEVEMENT UNLOCKED":"THÀNH TÍCH MỞ KHOÁ";
   card.querySelector("b").textContent=txt[0];
   card.querySelector("span span").textContent=txt[1];
   feed.appendChild(card);
@@ -2893,7 +3182,7 @@ if(playBtn)playBtn.addEventListener("click",function(){unlock("dj");});
 var aimMsg=document.getElementById("aimMsg");
 if(aimMsg&&window.MutationObserver){
   new MutationObserver(function(){
-    var m=aimMsg.textContent.match(/(\d+)\s*(điểm|pts)/);
+    var m=aimMsg.textContent.match(/(\d+)\s*(điểm|pts|分)/);
     if(m&&+m[1]>=15)unlock("headshot");
   }).observe(aimMsg,{childList:true,subtree:true,characterData:true});
 }
@@ -2901,8 +3190,8 @@ var achBtn=document.getElementById("achBtn");
 if(achBtn)achBtn.addEventListener("click",function(){
   var names=Object.keys(unlocked).map(function(id){return ACH[id][lang()][0];});
   if(window.__toast)window.__toast(names.length
-    ?(lang()==="en"?"Unlocked: ":"Đã mở: ")+names.join(" · ")+" ("+achCount()+"/6)"
-    :(lang()==="en"?"No trophies yet — open a project, play aim, press Ctrl+K.":"Chưa có thành tích — mở dự án, chơi aim, bấm Ctrl+K thử xem."));
+    ?(lang()==="zh"?"已解锁：":lang()==="en"?"Unlocked: ":"Đã mở: ")+names.join(" · ")+" ("+achCount()+"/6)"
+    :(lang()==="zh"?"还没有成就 — 打开一个项目、玩瞄准训练、按 Ctrl+K 试试。":lang()==="en"?"No trophies yet — open a project, play aim, press Ctrl+K.":"Chưa có thành tích — mở dự án, chơi aim, bấm Ctrl+K thử xem."));
 });
 renderAchCount();
 
@@ -2964,8 +3253,8 @@ function setMode(player){
   window.__glitch();
   uiSound(player?392:660,0.12,"triangle",0.05);
   if(window.__toast)window.__toast(player
-    ?(lang()==="en"?"PLAYER MODE — 1600 DPI × 0.3 · 480 eDPI":"PLAYER MODE — 1600 DPI × 0.3 · 480 eDPI")
-    :(lang()==="en"?"DEVELOPER MODE — back to building":"DEVELOPER MODE — quay lại code thôi"));
+    ?"PLAYER MODE — 1600 DPI × 0.3 · 480 eDPI"
+    :(lang()==="zh"?"DEVELOPER MODE — 回去写代码":lang()==="en"?"DEVELOPER MODE — back to building":"DEVELOPER MODE — quay lại code thôi"));
 }
 if(modeDev)modeDev.addEventListener("click",function(){setMode(false);});
 if(modePlayer)modePlayer.addEventListener("click",function(){setMode(true);});
@@ -2979,7 +3268,7 @@ window.addEventListener("pointermove",function(e){cursorPos=[e.clientX,e.clientY
   requestAnimationFrame(fpsLoop);frames++;
   var now=performance.now();
   if(now-fpsT>=600){
-    if(teleFps)teleFps.textContent=String(Math.round(frames*1000/(now-fpsT)));
+    if(teleFps)teleFps.textContent=String(window.__renderFps||Math.round(frames*1000/(now-fpsT)));
     frames=0;fpsT=now;
   }
 })();
